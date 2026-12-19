@@ -248,15 +248,15 @@
       box-shadow: 0 0 6px rgba(63,185,80,0.8);
     }
 
+    /* Clean minimal center dot */
     .hub {
-      width: 78px; height: 78px; border-radius: 50%;
-      background: #161b22; border: 2.5px solid var(--accent);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; box-shadow: 0 6px 24px rgba(88,166,255,0.28);
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #161b22; border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(88,166,255,0.28);
       will-change: transform; z-index: 5; pointer-events: none;
     }
-    .hub-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); margin-bottom: 3px; }
-    .hub-hint { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+    .hub-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
     .footer {
       position: fixed; bottom: 10px; left: 0; right: 0;
@@ -413,7 +413,6 @@
 
           <div class="hub" id="hub">
             <div class="hub-dot"></div>
-            <div class="hub-hint">SWIPE</div>
           </div>
         </div>
       </div>
@@ -982,7 +981,7 @@
 
     viewQuiz.addEventListener('pointerdown', (e) => {
       if (locked) return;
-      if (e.target.closest('button')) return; // Ignore star button or any buttons
+      if (e.target.closest('button')) return;
       dragging = true;
       startX = e.clientX;
       startY = e.clientY;
