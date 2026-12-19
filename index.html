@@ -86,7 +86,7 @@
       border-radius: 14px; font-size: 13px; font-weight: 600;
       line-height: 1.25; color: var(--text);
       transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
-      pointer-events: auto;
+      pointer-events: none;
     }
     .node.n { top: -20px; left: 50%; transform: translateX(-50%); }
     .node.s { bottom: -20px; left: 50%; transform: translateX(-50%); }
@@ -436,8 +436,6 @@
       if (activeDir !== -1) handleSelect(activeDir);
       activeDir = -1;
     });
-
-    nodes.forEach((n, i) => n.addEventListener('click', () => handleSelect(i)));
 
     btnBack.addEventListener('click', () => {
       if (mode === 'quiz' || mode === 'topics') {
