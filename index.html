@@ -253,9 +253,8 @@
       background: #161b22; border: 2.5px solid var(--accent);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; box-shadow: 0 6px 24px rgba(88,166,255,0.28);
-      will-change: transform; z-index: 5; cursor: grab;
+      will-change: transform; z-index: 5; pointer-events: none;
     }
-    .hub:active { cursor: grabbing; }
     .hub-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); margin-bottom: 3px; }
     .hub-hint { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
 
@@ -402,7 +401,7 @@
         <button class="prompt-star" id="quizStarBtn" title="Bookmark question">☆</button>
         <div class="prompt-label" id="hubLabel">Q 1 / 1</div>
         <div class="prompt-text" id="hubText">Loading...</div>
-        <div class="prompt-sub" id="hubSub">Swipe puck toward answer</div>
+        <div class="prompt-sub" id="hubSub">Swipe anywhere toward answer</div>
       </div>
 
       <div class="arena">
@@ -419,7 +418,7 @@
         </div>
       </div>
     </div>
-    <div class="footer">Swipe puck toward option • Release in center to cancel</div>
+    <div class="footer">Swipe from anywhere on screen • Short release to cancel</div>
   </div>
 
   <!-- IMPORT MODAL -->
@@ -859,7 +858,7 @@
       statusText.textContent = view === 'revise' ? `Revise (${missed.length})` : (isStarredDeck ? 'Starred Quiz' : (isMixedDeck ? 'Mixed Quiz' : curTopic));
       hubLabel.textContent = view === 'revise' ? 'WRONG QUESTION' : `Q ${qIndex + 1} / ${list.length}`;
       hubText.textContent = currentShuffled.q;
-      hubSub.textContent = view === 'revise' ? 'Swipe toward the green dot to clear it' : `Score: ${sessionCorrect} / ${qIndex}`;
+      hubSub.textContent = view === 'revise' ? 'Swipe anywhere toward the green dot' : `Score: ${sessionCorrect} / ${qIndex}`;
       const st = isStarred(currentShuffled.raw.q);
       quizStarBtn.classList.toggle('starred', st);
       quizStarBtn.textContent = st ? '★' : '☆';
@@ -972,20 +971,25 @@
       }, isCorrect ? 300 : 850);
     }
 
+    // SWIPE FROM ANYWHERE on viewQuiz
     let startX = 0, startY = 0, dragging = false, activeDir = -1;
-    const DEADZONE = 24;
+    const DEADZONE = 26;
     function getDir(dx, dy) {
       if (Math.hypot(dx, dy) < DEADZONE) return -1;
       if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? 0 : 2;
       return dx > 0 ? 1 : 3;
     }
 
-    hub.addEventListener('pointerdown', (e) => {
+    viewQuiz.addEventListener('pointerdown', (e) => {
       if (locked) return;
-      dragging = true; startX = e.clientX; startY = e.clientY;
-      hub.setPointerCapture(e.pointerId);
+      if (e.target.closest('button')) return; // Ignore star button or any buttons
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      activeDir = -1;
+      viewQuiz.setPointerCapture(e.pointerId);
     });
-    hub.addEventListener('pointermove', (e) => {
+    viewQuiz.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
@@ -997,13 +1001,16 @@
         activeDir = d;
       }
     });
-    hub.addEventListener('pointerup', () => {
+    function endSwipe() {
       if (!dragging) return;
-      dragging = false; hub.style.transform = '';
+      dragging = false;
+      hub.style.transform = '';
       nodes.forEach(n => n.classList.remove('active'));
       if (activeDir !== -1) handleAnswer(activeDir);
       activeDir = -1;
-    });
+    }
+    viewQuiz.addEventListener('pointerup', endSwipe);
+    viewQuiz.addEventListener('pointercancel', endSwipe);
 
     quizStarBtn.addEventListener('click', () => {
       if (!currentShuffled) return;
