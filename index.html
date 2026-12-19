@@ -42,7 +42,6 @@
     }
     button.pill.accent { border-color: var(--accent); color: var(--accent); }
 
-    /* Pull-to-refresh banner */
     .ptr-banner {
       position: fixed; top: 52px; left: 0; right: 0; height: 0;
       display: flex; align-items: center; justify-content: center;
@@ -258,18 +257,18 @@
   <div class="modal-bg" id="importModal">
     <div class="modal">
       <h3>Add Book / Import Pages</h3>
-      <p>Paste a deck JSON pack below, or load a <strong>.json backup file</strong> exported from your laptop.</p>
-      <label class="field-label" for="inpSubject">Subject (Optional override)</label>
+      <p>Paste a <strong>single deck JSON</strong> or a <strong>full backup JSON</strong> below, or load a <strong>.json backup file</strong>.</p>
+      <label class="field-label" for="inpSubject">Subject (Optional override for single deck)</label>
       <input type="text" id="inpSubject" placeholder="e.g. General Science, Polity" />
       <label class="field-label" for="inpTopic">Book / Chapter / Pages (Optional override)</label>
       <input type="text" id="inpTopic" placeholder="e.g. SSC CGL PYQs (Q1–Q57)" />
-      <label class="field-label" for="importInput">Paste JSON Question Pack</label>
-      <textarea id="importInput" placeholder='{"subject":"Polity","topic":"Fundamental Duties","questions":[{"q":"Which Amendment added Fundamental Duties?","o":["42nd","44th","52nd","86th"],"a":0}]}'></textarea>
+      <label class="field-label" for="importInput">Paste Deck or Backup JSON</label>
+      <textarea id="importInput" placeholder='Paste single deck JSON or full backup JSON here...'></textarea>
       <input type="file" id="fileRestore" accept=".json,application/json" style="display:none;" />
       <div class="modal-actions">
         <button class="pill" id="btnRestoreFile">Load Backup File</button>
         <button class="pill" id="btnCloseImport">Cancel</button>
-        <button class="pill accent" id="btnSaveImport">Save Deck</button>
+        <button class="pill accent" id="btnSaveImport">Save / Restore</button>
       </div>
     </div>
   </div>
@@ -521,7 +520,6 @@
       window.location.reload();
     }
 
-    // Custom Pull-to-Refresh for Home & Topics views
     [viewHome, viewTopics].forEach(el => {
       let ptrStartY = 0;
       let ptrPull = 0;
@@ -651,6 +649,21 @@
       }
     });
 
+    function mergeBackup(parsed) {
+      if (parsed.library && typeof parsed.library === 'object') {
+        for (const [sub, topics] of Object.entries(parsed.library)) {
+          if (!library[sub]) library[sub] = {};
+          for (const [topic, qs] of Object.entries(topics)) {
+            library[sub][topic] = qs;
+          }
+        }
+        if (Array.isArray(parsed.missed)) missed = parsed.missed;
+        saveState();
+        return true;
+      }
+      return false;
+    }
+
     const modal = document.getElementById('importModal');
     const openModal = () => {
       document.getElementById('inpSubject').value = (view === 'topics' && curSubject) ? curSubject : '';
@@ -661,9 +674,23 @@
     document.getElementById('cardAddBook').addEventListener('click', openModal);
     document.getElementById('btnCloseImport').addEventListener('click', () => modal.classList.remove('open'));
 
+    // Smart Save / Restore: handles BOTH full backup JSON and single topic JSON packs
     document.getElementById('btnSaveImport').addEventListener('click', () => {
       try {
-        const data = JSON.parse(document.getElementById('importInput').value.trim());
+        const raw = document.getElementById('importInput').value.trim();
+        if (!raw) throw new Error();
+        const data = JSON.parse(raw);
+
+        // Case 1: Full backup JSON pasted into the box
+        if (mergeBackup(data)) {
+          document.getElementById('importInput').value = '';
+          modal.classList.remove('open');
+          showView('home');
+          alert(`Backup restored! Subjects now: ${Object.keys(library).join(', ')}`);
+          return;
+        }
+
+        // Case 2: Single topic JSON pack
         const sub = document.getElementById('inpSubject').value.trim() || data.subject;
         const topic = document.getElementById('inpTopic').value.trim() || data.topic;
         const qs = data.questions;
@@ -676,7 +703,7 @@
         curSubject = sub;
         showView('topics');
       } catch {
-        alert('Invalid JSON format. Need: {"subject":"...","topic":"...","questions":[{"q":"...","o":["a","b","c","d"],"a":0}]}');
+        alert('Invalid JSON format. Paste either a single deck JSON or a full backup JSON.');
       }
     });
 
@@ -689,15 +716,7 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed.library && typeof parsed.library === 'object') {
-            for (const [sub, topics] of Object.entries(parsed.library)) {
-              if (!library[sub]) library[sub] = {};
-              for (const [topic, qs] of Object.entries(topics)) {
-                library[sub][topic] = qs;
-              }
-            }
-            if (Array.isArray(parsed.missed)) missed = parsed.missed;
-            saveState();
+          if (mergeBackup(parsed)) {
             modal.classList.remove('open');
             showView('home');
             alert(`Backup restored! Subjects now: ${Object.keys(library).join(', ')}`);
