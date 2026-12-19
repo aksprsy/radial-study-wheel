@@ -41,6 +41,7 @@
       border-radius: 999px; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     button.pill.accent { border-color: var(--accent); color: var(--accent); }
+    button.pill.green { border-color: var(--green); color: var(--green); }
 
     .ptr-banner {
       position: fixed; top: 52px; left: 0; right: 0; height: 0;
@@ -53,7 +54,7 @@
     .view {
       position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
       display: none; flex-direction: column; overflow-y: auto;
-      padding: 14px 14px 28px;
+      padding: 14px 14px 36px;
       -webkit-overflow-scrolling: touch;
     }
     .view.active { display: flex; }
@@ -78,11 +79,13 @@
     .card-info { flex: 1; min-width: 0; }
     .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
     .btn-icon {
       background: transparent; border: 1px solid var(--border);
-      color: var(--muted); border-radius: 10px; width: 34px; height: 34px;
+      color: var(--muted); border-radius: 10px; width: 32px; height: 32px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px; cursor: pointer; flex-shrink: 0;
+      font-size: 13px; cursor: pointer; flex-shrink: 0;
     }
     .btn-icon.del:active { border-color: var(--red); color: var(--red); }
 
@@ -91,6 +94,29 @@
       font-size: 13px; border: 1px dashed var(--border); border-radius: 14px;
     }
 
+    /* Read Mode Cards */
+    .read-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .read-num {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .read-q { font-size: 14.5px; font-weight: 600; line-height: 1.38; color: var(--text); }
+    .read-ans {
+      font-size: 13.5px; font-weight: 700; color: var(--green);
+      background: rgba(63,185,80,0.12); border: 1px solid rgba(63,185,80,0.35);
+      border-radius: 10px; padding: 7px 10px; margin-top: 2px;
+    }
+    .start-quiz-btn {
+      width: 100%; padding: 14px; border-radius: 14px; margin-top: 10px;
+      background: rgba(88,166,255,0.14); border: 1.5px solid var(--accent);
+      color: var(--accent); font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Quiz / Wheel View */
     .quiz-wrap {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       width: 100%; height: 100%;
@@ -198,6 +224,7 @@
 
   <div class="ptr-banner" id="ptrBanner">↓ Pull to refresh</div>
 
+  <!-- HOME -->
   <div class="view active" id="viewHome">
     <div class="section-label">Subjects</div>
     <div class="card-list" id="subjectList"></div>
@@ -224,11 +251,20 @@
     </div>
   </div>
 
+  <!-- TOPICS -->
   <div class="view" id="viewTopics">
     <div class="section-label" id="topicsHeader">Books & Topics</div>
     <div class="card-list" id="topicList"></div>
   </div>
 
+  <!-- READ MODE -->
+  <div class="view" id="viewRead">
+    <div class="section-label" id="readHeader">Read Mode</div>
+    <div class="card-list" id="readList"></div>
+    <button class="start-quiz-btn" id="btnStartQuizFromRead">Start Swipe Quiz →</button>
+  </div>
+
+  <!-- QUIZ / SWIPE MODE -->
   <div class="view no-scroll" id="viewQuiz">
     <div class="quiz-wrap">
       <div class="prompt-card">
@@ -254,6 +290,7 @@
     <div class="footer">Swipe puck toward option • Release in center to cancel</div>
   </div>
 
+  <!-- IMPORT MODAL -->
   <div class="modal-bg" id="importModal">
     <div class="modal">
       <h3>Add Book / Import Pages</h3>
@@ -340,7 +377,7 @@
     let library = loadLibrary();
     let missed = JSON.parse(localStorage.getItem(MISSED_KEY) || '[]');
 
-    let view = 'home';
+    let view = 'home'; // 'home' | 'topics' | 'read' | 'quiz' | 'revise'
     let curSubject = null;
     let curTopic = null;
     let deck = [];
@@ -350,12 +387,15 @@
 
     const viewHome = document.getElementById('viewHome');
     const viewTopics = document.getElementById('viewTopics');
+    const viewRead = document.getElementById('viewRead');
     const viewQuiz = document.getElementById('viewQuiz');
     const statusText = document.getElementById('statusText');
     const btnBack = document.getElementById('btnBack');
     const subjectList = document.getElementById('subjectList');
     const topicList = document.getElementById('topicList');
     const topicsHeader = document.getElementById('topicsHeader');
+    const readHeader = document.getElementById('readHeader');
+    const readList = document.getElementById('readList');
     const reviseSub = document.getElementById('reviseSub');
     const ptrBanner = document.getElementById('ptrBanner');
 
@@ -375,8 +415,10 @@
       view = name;
       viewHome.classList.toggle('active', name === 'home');
       viewTopics.classList.toggle('active', name === 'topics');
+      viewRead.classList.toggle('active', name === 'read');
       viewQuiz.classList.toggle('active', name === 'quiz' || name === 'revise');
       btnBack.style.display = name === 'home' ? 'none' : 'inline-block';
+      if (name === 'read') viewRead.scrollTop = 0;
       render();
     }
 
@@ -450,15 +492,31 @@
         card.innerHTML = `
           <div class="card-info">
             <div class="card-title">${escapeHtml(topic)}</div>
-            <div class="card-sub">${count} questions • Tap to start wheel</div>
+            <div class="card-sub">${count} questions</div>
           </div>
-          <button class="btn-icon del" title="Delete book/topic">🗑️</button>
+          <div class="card-actions">
+            <button class="pill green btn-read">Read</button>
+            <button class="pill accent btn-quiz">Quiz</button>
+            <button class="btn-icon del" title="Delete book/topic">🗑️</button>
+          </div>
         `;
-        card.querySelector('.card-info').addEventListener('click', () => {
+        card.querySelector('.btn-read').addEventListener('click', (e) => {
+          e.stopPropagation();
+          curTopic = topic;
+          deck = [...topicsObj[topic]];
+          showView('read');
+        });
+        card.querySelector('.btn-quiz').addEventListener('click', (e) => {
+          e.stopPropagation();
           curTopic = topic;
           deck = [...topicsObj[topic]];
           qIndex = 0;
           showView('quiz');
+        });
+        card.querySelector('.card-info').addEventListener('click', () => {
+          curTopic = topic;
+          deck = [...topicsObj[topic]];
+          showView('read');
         });
         card.querySelector('.del').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -469,6 +527,23 @@
           }
         });
         topicList.appendChild(card);
+      });
+    }
+
+    function renderRead() {
+      statusText.textContent = curTopic || 'Read';
+      readHeader.textContent = `${curTopic} — Read Mode (${deck.length} Qs)`;
+      readList.innerHTML = '';
+      deck.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'read-card';
+        const ansText = item.o[item.a] !== undefined ? item.o[item.a] : '';
+        card.innerHTML = `
+          <div class="read-num">Q ${idx + 1} / ${deck.length}</div>
+          <div class="read-q">${escapeHtml(item.q)}</div>
+          <div class="read-ans">✓ ${escapeHtml(ansText)}</div>
+        `;
+        readList.appendChild(card);
       });
     }
 
@@ -499,6 +574,7 @@
       saveState();
       if (view === 'home') renderHome();
       else if (view === 'topics') renderTopics();
+      else if (view === 'read') renderRead();
       else renderQuiz();
     }
 
@@ -627,8 +703,13 @@
     });
 
     btnBack.addEventListener('click', () => {
-      if (view === 'quiz') showView('topics');
+      if (view === 'quiz' || view === 'read') showView('topics');
       else showView('home');
+    });
+
+    document.getElementById('btnStartQuizFromRead').addEventListener('click', () => {
+      qIndex = 0;
+      showView('quiz');
     });
 
     document.getElementById('btnRefresh').addEventListener('click', forceRefresh);
@@ -674,14 +755,12 @@
     document.getElementById('cardAddBook').addEventListener('click', openModal);
     document.getElementById('btnCloseImport').addEventListener('click', () => modal.classList.remove('open'));
 
-    // Smart Save / Restore: handles BOTH full backup JSON and single topic JSON packs
     document.getElementById('btnSaveImport').addEventListener('click', () => {
       try {
         const raw = document.getElementById('importInput').value.trim();
         if (!raw) throw new Error();
         const data = JSON.parse(raw);
 
-        // Case 1: Full backup JSON pasted into the box
         if (mergeBackup(data)) {
           document.getElementById('importInput').value = '';
           modal.classList.remove('open');
@@ -690,7 +769,6 @@
           return;
         }
 
-        // Case 2: Single topic JSON pack
         const sub = document.getElementById('inpSubject').value.trim() || data.subject;
         const topic = document.getElementById('inpTopic').value.trim() || data.topic;
         const qs = data.questions;
