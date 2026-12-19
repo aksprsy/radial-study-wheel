@@ -155,15 +155,19 @@
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       background: rgba(13,17,23,0.96);
       border-top: 1px solid var(--border);
-      display: none; gap: 8px; z-index: 25;
+      display: none; gap: 7px; z-index: 25;
     }
     .read-sticky-bar.active { display: flex; }
     .btn-sticky {
-      flex: 1; padding: 10px 12px; border-radius: 10px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
+      flex: 1; padding: 10px 10px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
     }
-    .btn-sticky.toggle { flex: 0 0 auto; min-width: 112px; font-size: 12px; }
+    .btn-sticky.toggle { flex: 0 0 auto; min-width: 96px; font-size: 11.5px; }
+    .btn-sticky.danger {
+      flex: 0 0 auto; min-width: 78px; font-size: 11.5px;
+      border-color: rgba(248,81,73,0.5); color: var(--red); background: rgba(248,81,73,0.1);
+    }
     .btn-sticky.primary {
       background: rgba(88,166,255,0.16); border: 1.5px solid var(--accent); color: var(--accent);
     }
@@ -229,6 +233,20 @@
     .node.correct { border-color: var(--green); background: rgba(63,185,80,0.22); }
     .node.wrong { border-color: var(--red); background: rgba(248,81,73,0.22); }
     .node.empty { opacity: 0.25; pointer-events: none; }
+
+    /* Small green dot hint for Wrong-Question Revision quiz mode */
+    .node.revise-hint::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 6px rgba(63,185,80,0.8);
+    }
 
     .hub {
       width: 78px; height: 78px; border-radius: 50%;
@@ -326,7 +344,11 @@
             <div class="card-title">Revise Wrong Questions</div>
             <div class="card-sub" id="reviseSub">0 missed questions waiting</div>
           </div>
-          <button class="btn-icon del" id="btnClearMissed" title="Clear missed list">🗑️</button>
+          <div class="card-actions">
+            <button class="pill green" id="btnReadMissed">Read</button>
+            <button class="pill warn" id="btnQuizMissed">Quiz</button>
+            <button class="btn-icon del" id="btnClearMissed" title="Clear missed list">🗑️</button>
+          </div>
         </div>
         <div class="list-card star-card" id="cardStarred">
           <div class="card-info">
@@ -369,6 +391,7 @@
 
   <div class="read-sticky-bar" id="readStickyBar">
     <button class="btn-sticky toggle" id="btnToggleAns">Hide Answers</button>
+    <button class="btn-sticky danger" id="btnClearMissedInRead" style="display:none;">Clear All</button>
     <button class="btn-sticky primary" id="btnStartQuizFromRead">Start Swipe Quiz →</button>
   </div>
 
@@ -516,6 +539,7 @@
     let curTopic = null;
     let isStarredDeck = false;
     let isMixedDeck = false;
+    let isMissedDeck = false;
     let deck = [];
     let qIndex = 0;
     let sessionCorrect = 0;
@@ -529,6 +553,7 @@
     const viewRead = document.getElementById('viewRead');
     const readStickyBar = document.getElementById('readStickyBar');
     const btnToggleAns = document.getElementById('btnToggleAns');
+    const btnClearMissedInRead = document.getElementById('btnClearMissedInRead');
     const viewQuiz = document.getElementById('viewQuiz');
     const statusText = document.getElementById('statusText');
     const btnBack = document.getElementById('btnBack');
@@ -585,6 +610,7 @@
       viewTopics.classList.toggle('active', name === 'topics');
       viewRead.classList.toggle('active', name === 'read');
       readStickyBar.classList.toggle('active', name === 'read');
+      btnClearMissedInRead.style.display = (name === 'read' && isMissedDeck) ? 'inline-block' : 'none';
       viewQuiz.classList.toggle('active', name === 'quiz' || name === 'revise');
       btnBack.style.display = name === 'home' ? 'none' : 'inline-block';
       if (name === 'read') {
@@ -707,7 +733,7 @@
         });
       }
       reviseSub.textContent = missed.length > 0
-        ? `${missed.length} missed question(s) waiting — tap to drill`
+        ? `${missed.length} missed question(s) waiting`
         : 'All caught up! Zero missed questions';
       starredSub.textContent = starred.length > 0
         ? `${starred.length} bookmarked question(s)`
@@ -749,18 +775,18 @@
         `;
         card.querySelector('.btn-read').addEventListener('click', (e) => {
           e.stopPropagation();
-          curTopic = topic; isStarredDeck = false; isMixedDeck = false;
+          curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
           deck = [...topicsObj[topic]];
           showView('read');
         });
         card.querySelector('.btn-quiz').addEventListener('click', (e) => {
           e.stopPropagation();
-          curTopic = topic; isStarredDeck = false; isMixedDeck = false;
+          curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
           deck = [...topicsObj[topic]];
           startQuizSession();
         });
         card.querySelector('.card-info').addEventListener('click', () => {
-          curTopic = topic; isStarredDeck = false; isMixedDeck = false;
+          curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
           deck = [...topicsObj[topic]];
           showView('read');
         });
@@ -778,10 +804,12 @@
     }
 
     function renderRead() {
-      statusText.textContent = isStarredDeck ? 'Starred' : (curTopic || 'Read');
-      readHeader.textContent = isStarredDeck
-        ? `★ Starred Questions (${deck.length})`
-        : `${curTopic} — Read Mode (${deck.length} Qs)`;
+      statusText.textContent = isMissedDeck ? 'Wrong Qs' : (isStarredDeck ? 'Starred' : (curTopic || 'Read'));
+      readHeader.textContent = isMissedDeck
+        ? `Wrong Questions — Read Mode (${deck.length})`
+        : isStarredDeck
+          ? `★ Starred Questions (${deck.length})`
+          : `${curTopic} — Read Mode (${deck.length} Qs)`;
       readList.innerHTML = '';
       if (!deck.length) {
         readList.innerHTML = '<div class="empty-state">No questions in this list yet.</div>';
@@ -824,22 +852,25 @@
     function renderQuiz() {
       const list = view === 'revise' ? missed : deck;
       if (!list.length) {
-        showView((view === 'revise' || isStarredDeck || isMixedDeck) ? 'home' : 'topics');
+        showView((view === 'revise' || isStarredDeck || isMixedDeck || isMissedDeck) ? 'home' : 'topics');
         return;
       }
       currentShuffled = shuffleQuestion(list[qIndex % list.length]);
       statusText.textContent = view === 'revise' ? `Revise (${missed.length})` : (isStarredDeck ? 'Starred Quiz' : (isMixedDeck ? 'Mixed Quiz' : curTopic));
       hubLabel.textContent = view === 'revise' ? 'WRONG QUESTION' : `Q ${qIndex + 1} / ${list.length}`;
       hubText.textContent = currentShuffled.q;
-      hubSub.textContent = view === 'revise' ? 'Get it right to clear it' : `Score: ${sessionCorrect} / ${qIndex}`;
+      hubSub.textContent = view === 'revise' ? 'Swipe toward the green dot to clear it' : `Score: ${sessionCorrect} / ${qIndex}`;
       const st = isStarred(currentShuffled.raw.q);
       quizStarBtn.classList.toggle('starred', st);
       quizStarBtn.textContent = st ? '★' : '☆';
 
       nodes.forEach((n, i) => {
-        n.classList.remove('active', 'correct', 'wrong', 'empty');
+        n.classList.remove('active', 'correct', 'wrong', 'empty', 'revise-hint');
         if (currentShuffled.o[i] !== undefined) {
           n.textContent = currentShuffled.o[i];
+          if (view === 'revise' && i === currentShuffled.a) {
+            n.classList.add('revise-hint');
+          }
         } else {
           n.textContent = '';
           n.classList.add('empty');
@@ -929,12 +960,12 @@
 
         if (view === 'quiz' && qIndex >= sessionTotal) {
           const pct = Math.round((sessionCorrect / sessionTotal) * 100);
-          if (!isStarredDeck && !isMixedDeck && curSubject && curTopic) {
+          if (!isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
             scores[scoreKey(curSubject, curTopic)] = { correct: sessionCorrect, total: sessionTotal };
           }
           saveState();
           alert(`Quiz complete! Score: ${sessionCorrect} / ${sessionTotal} (${pct}%)`);
-          showView((isStarredDeck || isMixedDeck) ? 'home' : 'topics');
+          showView((isStarredDeck || isMixedDeck || isMissedDeck) ? 'home' : 'topics');
           return;
         }
         render();
@@ -985,7 +1016,7 @@
     searchClear.addEventListener('click', () => { searchInput.value = ''; renderSearch(); });
 
     btnBack.addEventListener('click', () => {
-      if (isStarredDeck || isMixedDeck || view === 'topics' || view === 'revise') showView('home');
+      if (isStarredDeck || isMixedDeck || isMissedDeck || view === 'topics' || view === 'revise') showView('home');
       else showView('topics');
     });
 
@@ -994,17 +1025,48 @@
       btnToggleAns.textContent = hidden ? 'Show Answers' : 'Hide Answers';
     });
 
+    btnClearMissedInRead.addEventListener('click', () => {
+      if (!missed.length) return;
+      if (confirm('Clear all saved wrong questions?')) {
+        missed = [];
+        saveState();
+        isMissedDeck = false;
+        showView('home');
+      }
+    });
+
     document.getElementById('btnStartQuizFromRead').addEventListener('click', () => {
       if (!deck.length) return;
-      startQuizSession();
+      if (isMissedDeck) {
+        qIndex = 0;
+        showView('revise');
+      } else {
+        startQuizSession();
+      }
     });
 
     document.getElementById('btnRefresh').addEventListener('click', forceRefresh);
 
+    // Wrong Questions Card: Read, Quiz, Clear
+    document.getElementById('btnReadMissed').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!missed.length) return alert('No wrong questions waiting right now.');
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true;
+      deck = [...missed];
+      showView('read');
+    });
+    document.getElementById('btnQuizMissed').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!missed.length) return alert('No wrong questions waiting right now.');
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true;
+      qIndex = 0;
+      showView('revise');
+    });
     document.getElementById('cardRevise').querySelector('.card-info').addEventListener('click', () => {
       if (!missed.length) return;
-      isStarredDeck = false; isMixedDeck = false; qIndex = 0;
-      showView('revise');
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true;
+      deck = [...missed];
+      showView('read');
     });
     document.getElementById('btnClearMissed').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1017,18 +1079,18 @@
     document.getElementById('btnReadStarred').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!starred.length) return alert('No starred questions yet. Tap ☆ on any question to bookmark it.');
-      isStarredDeck = true; isMixedDeck = false; deck = [...starred];
+      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; deck = [...starred];
       showView('read');
     });
     document.getElementById('btnQuizStarred').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!starred.length) return alert('No starred questions yet. Tap ☆ on any question to bookmark it.');
-      isStarredDeck = true; isMixedDeck = false; deck = shuffleArray(starred);
+      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; deck = shuffleArray(starred);
       startQuizSession();
     });
     document.getElementById('cardStarred').querySelector('.card-info').addEventListener('click', () => {
       if (!starred.length) return;
-      isStarredDeck = true; isMixedDeck = false; deck = [...starred];
+      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; deck = [...starred];
       showView('read');
     });
 
@@ -1068,7 +1130,7 @@
       });
       if (!pool.length) return alert('No questions found in the selected subjects.');
       deck = shuffleArray(pool).slice(0, mixedCount);
-      isStarredDeck = false; isMixedDeck = true;
+      isStarredDeck = false; isMixedDeck = true; isMissedDeck = false;
       mixedModal.classList.remove('open');
       startQuizSession();
     });
