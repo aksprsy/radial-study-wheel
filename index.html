@@ -10,6 +10,7 @@
     :root {
       --bg: #0d1117;
       --surface: #161b22;
+      --surface-2: #1c2128;
       --border: #30363d;
       --text: #f0f6fc;
       --muted: #8b949e;
@@ -23,30 +24,74 @@
       margin: 0; padding: 0; width: 100%; height: 100%;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden; touch-action: none;
+      overflow: hidden;
     }
+
+    /* Top Bar */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; height: 52px;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 12px; background: rgba(13,17,23,0.92);
+      padding: 0 12px; background: rgba(13,17,23,0.95);
       border-bottom: 1px solid var(--border); z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
-    .topbar-right { display: flex; gap: 6px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; min-width: 0; }
+    .topbar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-right { display: flex; gap: 6px; flex-shrink: 0; }
     button.pill {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     button.pill.accent { border-color: var(--accent); color: var(--accent); }
     button.pill.warn { border-color: var(--warn); color: var(--warn); }
+    button.pill.danger { border-color: var(--red); color: var(--red); }
 
-    /* Main Split Layout: Top Prompt Card + Bottom Joystick Arena */
-    .main {
+    /* Views */
+    .view {
       position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
-      display: flex; flex-direction: column; align-items: center;
-      padding: 16px 16px 28px;
+      display: none; flex-direction: column; overflow-y: auto;
+      padding: 14px 14px 28px;
+    }
+    .view.active { display: flex; }
+    .view.no-scroll { overflow: hidden; touch-action: none; }
+
+    /* Cards & Lists */
+    .section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin: 12px 4px 8px;
+    }
+    .section-label:first-child { margin-top: 2px; }
+
+    .card-list { display: flex; flex-direction: column; gap: 8px; }
+    .list-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer;
+    }
+    .list-card:active { background: var(--surface-2); }
+    .list-card.warn-card { border-color: rgba(210,153,34,0.55); background: rgba(210,153,34,0.08); }
+    .list-card.accent-card { border-color: rgba(88,166,255,0.5); background: rgba(88,166,255,0.08); }
+    .card-info { flex: 1; min-width: 0; }
+    .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .btn-icon {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-icon.del:active { border-color: var(--red); color: var(--red); }
+
+    .empty-state {
+      text-align: center; padding: 28px 16px; color: var(--muted);
+      font-size: 13px; border: 1px dashed var(--border); border-radius: 14px;
     }
 
+    /* Quiz / Wheel View */
+    .quiz-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      width: 100%; height: 100%;
+    }
     .prompt-card {
       width: 100%; max-width: 440px; min-height: 112px;
       padding: 16px 18px; border-radius: 18px;
@@ -59,12 +104,8 @@
       font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
       color: var(--accent); margin-bottom: 8px; font-weight: 700;
     }
-    .prompt-text {
-      font-size: 17px; font-weight: 600; line-height: 1.38; color: var(--text);
-    }
-    .prompt-sub {
-      font-size: 11.5px; color: var(--muted); margin-top: 6px;
-    }
+    .prompt-text { font-size: 17px; font-weight: 600; line-height: 1.38; color: var(--text); }
+    .prompt-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
 
     .arena {
       flex: 1; width: 100%;
@@ -101,7 +142,6 @@
     .node.wrong { border-color: var(--red); background: rgba(248,81,73,0.22); }
     .node.empty { opacity: 0.25; pointer-events: none; }
 
-    /* Compact Pure Joystick Puck */
     .hub {
       width: 78px; height: 78px; border-radius: 50%;
       background: #161b22; border: 2.5px solid var(--accent);
@@ -110,79 +150,118 @@
       will-change: transform; z-index: 5; cursor: grab;
     }
     .hub:active { cursor: grabbing; }
-    .hub-dot {
-      width: 14px; height: 14px; border-radius: 50%; background: var(--accent);
-      margin-bottom: 3px;
-    }
-    .hub-hint {
-      font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted);
-    }
+    .hub-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); margin-bottom: 3px; }
+    .hub-hint { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
 
     .footer {
       position: fixed; bottom: 10px; left: 0; right: 0;
       text-align: center; font-size: 11px; color: var(--muted); pointer-events: none;
     }
 
+    /* Modals */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 400px; background: var(--surface);
+      width: 100%; max-width: 420px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      max-height: 90vh; overflow-y: auto;
     }
-    .modal h3 { margin: 0 0 8px; font-size: 15px; }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
     .modal p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
-    textarea {
-      width: 100%; height: 150px; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 8px;
-      font-family: monospace; font-size: 11.5px; resize: none;
+    .field-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    input[type="text"], textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+      font-size: 13px; user-select: text; -webkit-user-select: text;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    textarea { height: 150px; font-family: monospace; font-size: 11.5px; resize: none; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="topbar-left">
       <button class="pill" id="btnBack" style="display:none;">← Back</button>
-      <span id="statusText">Subjects</span>
+      <span class="topbar-title" id="statusText">Radial Study</span>
     </div>
     <div class="topbar-right">
-      <button class="pill warn" id="btnRevise" style="display:none;">Revise (0)</button>
-      <button class="pill accent" id="btnImport">+ Import</button>
+      <button class="pill accent" id="btnOpenImport">+ Add Book / JSON</button>
       <button class="pill" id="btnBackup">Backup</button>
     </div>
   </div>
 
-  <div class="main">
-    <div class="prompt-card">
-      <div class="prompt-label" id="hubLabel">SUBJECTS</div>
-      <div class="prompt-text" id="hubText">Swipe toward a subject</div>
-      <div class="prompt-sub" id="hubSub">Drag center puck → release on edge</div>
+  <!-- VIEW 1: ORGANIZED HOME -->
+  <div class="view active" id="viewHome">
+    <div class="section-label">Subjects</div>
+    <div class="card-list" id="subjectList"></div>
+
+    <div class="section-label">Revision</div>
+    <div class="card-list">
+      <div class="list-card warn-card" id="cardRevise">
+        <div class="card-info">
+          <div class="card-title">Revise Wrong Questions</div>
+          <div class="card-sub" id="reviseSub">0 missed questions waiting</div>
+        </div>
+        <button class="btn-icon del" id="btnClearMissed" title="Clear missed list">🗑️</button>
+      </div>
     </div>
 
-    <div class="arena">
-      <div class="ring" id="ring">
-        <div class="node n" data-dir="0" id="node0"></div>
-        <div class="node e" data-dir="1" id="node1"></div>
-        <div class="node s" data-dir="2" id="node2"></div>
-        <div class="node w" data-dir="3" id="node3"></div>
-
-        <div class="hub" id="hub">
-          <div class="hub-dot"></div>
-          <div class="hub-hint">SWIPE</div>
+    <div class="section-label">Books & Decks</div>
+    <div class="card-list">
+      <div class="list-card accent-card" id="cardAddBook">
+        <div class="card-info">
+          <div class="card-title">+ Add Book / Import Pages</div>
+          <div class="card-sub">Create a new subject or paste JSON pages</div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="footer" id="footerHint">Swipe puck toward option • Release in center to cancel</div>
+  <!-- VIEW 2: BOOKS / TOPICS INSIDE A SUBJECT -->
+  <div class="view" id="viewTopics">
+    <div class="section-label" id="topicsHeader">Books & Topics</div>
+    <div class="card-list" id="topicList"></div>
+  </div>
 
+  <!-- VIEW 3: SWIPE-ONLY RADIAL WHEEL -->
+  <div class="view no-scroll" id="viewQuiz">
+    <div class="quiz-wrap">
+      <div class="prompt-card">
+        <div class="prompt-label" id="hubLabel">Q 1 / 1</div>
+        <div class="prompt-text" id="hubText">Loading...</div>
+        <div class="prompt-sub" id="hubSub">Swipe puck toward answer</div>
+      </div>
+
+      <div class="arena">
+        <div class="ring" id="ring">
+          <div class="node n" data-dir="0" id="node0"></div>
+          <div class="node e" data-dir="1" id="node1"></div>
+          <div class="node s" data-dir="2" id="node2"></div>
+          <div class="node w" data-dir="3" id="node3"></div>
+
+          <div class="hub" id="hub">
+            <div class="hub-dot"></div>
+            <div class="hub-hint">SWIPE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">Swipe puck toward option • Release in center to cancel</div>
+  </div>
+
+  <!-- ADD BOOK / IMPORT JSON MODAL -->
   <div class="modal-bg" id="importModal">
     <div class="modal">
-      <h3>Import Question Deck (JSON)</h3>
-      <p>Paste a deck JSON pack. It will merge into your library without erasing existing subjects.</p>
+      <h3>Add Book / Import Pages</h3>
+      <p>Leave Subject/Book blank if it's already inside the pasted JSON, or fill them in to override where the questions go.</p>
+      <label class="field-label" for="inpSubject">Subject (Optional override)</label>
+      <input type="text" id="inpSubject" placeholder="e.g. Polity, Geography, History" />
+      <label class="field-label" for="inpTopic">Book / Chapter / Pages (Optional override)</label>
+      <input type="text" id="inpTopic" placeholder="e.g. Lucent Static GK p.25" />
+      <label class="field-label" for="importInput">Paste JSON Question Pack</label>
       <textarea id="importInput" placeholder='{"subject":"Polity","topic":"Fundamental Duties","questions":[{"q":"Which Amendment added Fundamental Duties?","o":["42nd","44th","52nd","86th"],"a":0}]}'></textarea>
       <div class="modal-actions">
         <button class="pill" id="btnCloseImport">Cancel</button>
@@ -252,19 +331,13 @@
     function loadLibrary() {
       let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (!saved) return JSON.parse(JSON.stringify(DEFAULT_LIB));
-      for (const [sub, topics] of Object.entries(DEFAULT_LIB)) {
-        if (!saved[sub]) saved[sub] = {};
-        for (const [topic, qs] of Object.entries(topics)) {
-          if (!saved[sub][topic]) saved[sub][topic] = qs;
-        }
-      }
       return saved;
     }
 
     let library = loadLibrary();
     let missed = JSON.parse(localStorage.getItem(MISSED_KEY) || '[]');
 
-    let mode = 'subjects';
+    let view = 'home'; // 'home' | 'topics' | 'quiz' | 'revise'
     let curSubject = null;
     let curTopic = null;
     let deck = [];
@@ -272,21 +345,35 @@
     let locked = false;
     let currentShuffled = null;
 
+    const viewHome = document.getElementById('viewHome');
+    const viewTopics = document.getElementById('viewTopics');
+    const viewQuiz = document.getElementById('viewQuiz');
+    const statusText = document.getElementById('statusText');
+    const btnBack = document.getElementById('btnBack');
+    const subjectList = document.getElementById('subjectList');
+    const topicList = document.getElementById('topicList');
+    const topicsHeader = document.getElementById('topicsHeader');
+    const reviseSub = document.getElementById('reviseSub');
+
     const ring = document.getElementById('ring');
     const hub = document.getElementById('hub');
     const hubLabel = document.getElementById('hubLabel');
     const hubText = document.getElementById('hubText');
     const hubSub = document.getElementById('hubSub');
-    const statusText = document.getElementById('statusText');
-    const btnBack = document.getElementById('btnBack');
-    const btnRevise = document.getElementById('btnRevise');
     const nodes = [0,1,2,3].map(i => document.getElementById('node' + i));
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
       localStorage.setItem(MISSED_KEY, JSON.stringify(missed));
-      btnRevise.textContent = `Revise (${missed.length})`;
-      btnRevise.style.display = missed.length > 0 ? 'inline-block' : 'none';
+    }
+
+    function showView(name) {
+      view = name;
+      viewHome.classList.toggle('active', name === 'home');
+      viewTopics.classList.toggle('active', name === 'topics');
+      viewQuiz.classList.toggle('active', name === 'quiz' || name === 'revise');
+      btnBack.style.display = name === 'home' ? 'none' : 'inline-block';
+      render();
     }
 
     function shuffleQuestion(item) {
@@ -303,11 +390,100 @@
       };
     }
 
-    function setNodes(items) {
+    function renderHome() {
+      statusText.textContent = 'Radial Study';
+      subjectList.innerHTML = '';
+      const subs = Object.keys(library);
+      if (!subs.length) {
+        subjectList.innerHTML = '<div class="empty-state">No subjects yet. Tap <strong>+ Add Book / JSON</strong> to start.</div>';
+      } else {
+        subs.forEach(sub => {
+          const topicNames = Object.keys(library[sub] || {});
+          const totalQs = topicNames.reduce((acc, t) => acc + (library[sub][t]?.length || 0), 0);
+          const card = document.createElement('div');
+          card.className = 'list-card';
+          card.innerHTML = `
+            <div class="card-info">
+              <div class="card-title">${escapeHtml(sub)}</div>
+              <div class="card-sub">${topicNames.length} book/topic(s) • ${totalQs} questions</div>
+            </div>
+            <button class="btn-icon del" title="Delete subject">🗑️</button>
+          `;
+          card.querySelector('.card-info').addEventListener('click', () => {
+            curSubject = sub;
+            showView('topics');
+          });
+          card.querySelector('.del').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (confirm(`Delete subject "${sub}" and all its books/questions?`)) {
+              delete library[sub];
+              saveState();
+              renderHome();
+            }
+          });
+          subjectList.appendChild(card);
+        });
+      }
+      reviseSub.textContent = missed.length > 0
+        ? `${missed.length} missed question(s) waiting — tap to drill`
+        : 'All caught up! Zero missed questions';
+    }
+
+    function renderTopics() {
+      statusText.textContent = curSubject || 'Books';
+      topicsHeader.textContent = `${curSubject} — Books & Topics`;
+      topicList.innerHTML = '';
+      const topicsObj = library[curSubject] || {};
+      const topics = Object.keys(topicsObj);
+      if (!topics.length) {
+        topicList.innerHTML = '<div class="empty-state">No books or topics here yet. Tap <strong>+ Add Book / JSON</strong> to add pages.</div>';
+        return;
+      }
+      topics.forEach(topic => {
+        const count = topicsObj[topic].length;
+        const card = document.createElement('div');
+        card.className = 'list-card';
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-title">${escapeHtml(topic)}</div>
+            <div class="card-sub">${count} questions • Tap to start wheel</div>
+          </div>
+          <button class="btn-icon del" title="Delete book/topic">🗑️</button>
+        `;
+        card.querySelector('.card-info').addEventListener('click', () => {
+          curTopic = topic;
+          deck = [...topicsObj[topic]];
+          qIndex = 0;
+          showView('quiz');
+        });
+        card.querySelector('.del').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm(`Delete "${topic}" from ${curSubject}?`)) {
+            delete library[curSubject][topic];
+            saveState();
+            renderTopics();
+          }
+        });
+        topicList.appendChild(card);
+      });
+    }
+
+    function renderQuiz() {
+      const list = view === 'revise' ? missed : deck;
+      if (!list.length) {
+        showView(view === 'revise' ? 'home' : 'topics');
+        return;
+      }
+      currentShuffled = shuffleQuestion(list[qIndex % list.length]);
+      statusText.textContent = view === 'revise' ? `Revise (${missed.length})` : `${curTopic}`;
+      hubLabel.textContent = view === 'revise' ? 'WRONG QUESTION' : `Q ${(qIndex % list.length) + 1} / ${list.length}`;
+      hubText.textContent = currentShuffled.q;
+      hubSub.textContent = view === 'revise' ? 'Get it right to clear it' : 'Swipe puck toward answer';
+
       nodes.forEach((n, i) => {
         n.classList.remove('active', 'correct', 'wrong', 'empty');
-        if (items[i] !== undefined) {
-          n.textContent = items[i];
+        if (currentShuffled.o[i] !== undefined) {
+          n.textContent = currentShuffled.o[i];
         } else {
           n.textContent = '';
           n.classList.add('empty');
@@ -317,85 +493,45 @@
 
     function render() {
       saveState();
-      btnBack.style.display = mode === 'subjects' ? 'none' : 'inline-block';
+      if (view === 'home') renderHome();
+      else if (view === 'topics') renderTopics();
+      else renderQuiz();
+    }
 
-      if (mode === 'subjects') {
-        const subs = Object.keys(library).slice(0, 4);
-        statusText.textContent = 'Library';
-        hubLabel.textContent = 'SUBJECTS';
-        hubText.textContent = 'Swipe to choose a subject';
-        hubSub.textContent = `${Object.keys(library).length} saved`;
-        setNodes(subs);
-      } else if (mode === 'topics') {
-        const topics = Object.keys(library[curSubject] || {}).slice(0, 4);
-        statusText.textContent = curSubject;
-        hubLabel.textContent = curSubject;
-        hubText.textContent = 'Swipe to start topic';
-        hubSub.textContent = `${topics.length} topic(s)`;
-        setNodes(topics);
-      } else if (mode === 'quiz' || mode === 'revise') {
-        const list = mode === 'revise' ? missed : deck;
-        if (!list.length) {
-          mode = 'subjects';
-          render();
-          return;
-        }
-        currentShuffled = shuffleQuestion(list[qIndex % list.length]);
-        statusText.textContent = mode === 'revise' ? `Missed (${missed.length})` : `${curTopic}`;
-        hubLabel.textContent = mode === 'revise' ? 'REVISION' : `Q ${(qIndex % list.length) + 1} / ${list.length}`;
-        hubText.textContent = currentShuffled.q;
-        hubSub.textContent = mode === 'revise' ? 'Clear it right to remove' : 'Swipe puck toward answer';
-        setNodes(currentShuffled.o);
-      }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-    function handleSelect(dir) {
-      if (locked) return;
-      if (mode === 'subjects') {
-        const subs = Object.keys(library);
-        if (!subs[dir]) return;
-        curSubject = subs[dir];
-        mode = 'topics';
-        vibrate(15);
-        render();
-      } else if (mode === 'topics') {
-        const topics = Object.keys(library[curSubject]);
-        if (!topics[dir]) return;
-        curTopic = topics[dir];
-        deck = [...library[curSubject][curTopic]];
-        qIndex = 0;
-        mode = 'quiz';
-        vibrate(15);
-        render();
-      } else if (mode === 'quiz' || mode === 'revise') {
-        const list = mode === 'revise' ? missed : deck;
-        if (!currentShuffled || currentShuffled.o[dir] === undefined) return;
-        locked = true;
-        const isCorrect = dir === currentShuffled.a;
-        nodes[dir].classList.add(isCorrect ? 'correct' : 'wrong');
-        if (!isCorrect) nodes[currentShuffled.a].classList.add('correct');
-        ring.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
-        vibrate(isCorrect ? 18 : [30, 40, 30]);
+    function handleAnswer(dir) {
+      if (locked || (view !== 'quiz' && view !== 'revise')) return;
+      const list = view === 'revise' ? missed : deck;
+      if (!currentShuffled || currentShuffled.o[dir] === undefined) return;
+      locked = true;
+      const isCorrect = dir === currentShuffled.a;
+      nodes[dir].classList.add(isCorrect ? 'correct' : 'wrong');
+      if (!isCorrect) nodes[currentShuffled.a].classList.add('correct');
+      ring.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
+      vibrate(isCorrect ? 18 : [30, 40, 30]);
 
-        if (isCorrect && mode === 'revise') {
-          missed.splice(qIndex % list.length, 1);
-        } else if (!isCorrect && mode === 'quiz') {
-          const exists = missed.some(m => m.q === currentShuffled.raw.q);
-          if (!exists) missed.push(currentShuffled.raw);
-        } else {
-          qIndex++;
-        }
-
-        setTimeout(() => {
-          ring.classList.remove('flash-correct', 'flash-wrong');
-          locked = false;
-          render();
-        }, isCorrect ? 320 : 900);
+      if (isCorrect && view === 'revise') {
+        missed.splice(qIndex % list.length, 1);
+      } else if (!isCorrect && view === 'quiz') {
+        const exists = missed.some(m => m.q === currentShuffled.raw.q);
+        if (!exists) missed.push(currentShuffled.raw);
+      } else {
+        qIndex++;
       }
+
+      setTimeout(() => {
+        ring.classList.remove('flash-correct', 'flash-wrong');
+        locked = false;
+        render();
+      }, isCorrect ? 320 : 900);
     }
 
+    // Swipe-only Joystick Logic
     let startX = 0, startY = 0, dragging = false, activeDir = -1;
     const DEADZONE = 24;
 
@@ -433,38 +569,57 @@
       dragging = false;
       hub.style.transform = '';
       nodes.forEach(n => n.classList.remove('active'));
-      if (activeDir !== -1) handleSelect(activeDir);
+      if (activeDir !== -1) handleAnswer(activeDir);
       activeDir = -1;
     });
 
+    // Navigation & Actions
     btnBack.addEventListener('click', () => {
-      if (mode === 'quiz' || mode === 'topics') {
-        mode = mode === 'quiz' ? 'topics' : 'subjects';
-      } else if (mode === 'revise') {
-        mode = 'subjects';
-      }
-      render();
+      if (view === 'quiz') showView('topics');
+      else showView('home');
     });
 
-    btnRevise.addEventListener('click', () => {
+    document.getElementById('cardRevise').querySelector('.card-info').addEventListener('click', () => {
       if (!missed.length) return;
-      mode = 'revise'; qIndex = 0; render();
+      qIndex = 0;
+      showView('revise');
     });
 
+    document.getElementById('btnClearMissed').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!missed.length) return;
+      if (confirm('Clear all saved wrong questions?')) {
+        missed = [];
+        saveState();
+        renderHome();
+      }
+    });
+
+    // Import Modal
     const modal = document.getElementById('importModal');
-    document.getElementById('btnImport').addEventListener('click', () => modal.classList.add('open'));
+    const openModal = () => {
+      document.getElementById('inpSubject').value = (view === 'topics' && curSubject) ? curSubject : '';
+      document.getElementById('inpTopic').value = '';
+      modal.classList.add('open');
+    };
+    document.getElementById('btnOpenImport').addEventListener('click', openModal);
+    document.getElementById('cardAddBook').addEventListener('click', openModal);
     document.getElementById('btnCloseImport').addEventListener('click', () => modal.classList.remove('open'));
+
     document.getElementById('btnSaveImport').addEventListener('click', () => {
       try {
         const data = JSON.parse(document.getElementById('importInput').value.trim());
-        if (!data.subject || !data.topic || !Array.isArray(data.questions)) throw new Error();
-        if (!library[data.subject]) library[data.subject] = {};
-        if (!library[data.subject][data.topic]) library[data.subject][data.topic] = [];
-        library[data.subject][data.topic].push(...data.questions);
+        const sub = document.getElementById('inpSubject').value.trim() || data.subject;
+        const topic = document.getElementById('inpTopic').value.trim() || data.topic;
+        const qs = data.questions;
+        if (!sub || !topic || !Array.isArray(qs)) throw new Error();
+        if (!library[sub]) library[sub] = {};
+        if (!library[sub][topic]) library[sub][topic] = [];
+        library[sub][topic].push(...qs);
         document.getElementById('importInput').value = '';
         modal.classList.remove('open');
-        curSubject = data.subject; mode = 'topics';
-        render();
+        curSubject = sub;
+        showView('topics');
       } catch {
         alert('Invalid JSON format. Need: {"subject":"...","topic":"...","questions":[{"q":"...","o":["a","b","c","d"],"a":0}]}');
       }
