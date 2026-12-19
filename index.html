@@ -212,7 +212,20 @@
       }
     };
 
-    let library = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_LIB;
+    // Load saved library & auto-merge any new default subjects/topics without erasing yours
+    function loadLibrary() {
+      let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved) return JSON.parse(JSON.stringify(DEFAULT_LIB));
+      for (const [sub, topics] of Object.entries(DEFAULT_LIB)) {
+        if (!saved[sub]) saved[sub] = {};
+        for (const [topic, qs] of Object.entries(topics)) {
+          if (!saved[sub][topic]) saved[sub][topic] = qs;
+        }
+      }
+      return saved;
+    }
+
+    let library = loadLibrary();
     let missed = JSON.parse(localStorage.getItem(MISSED_KEY) || '[]');
 
     let mode = 'subjects';
@@ -431,8 +444,18 @@
       a.click();
     });
 
+    // Auto-reload app automatically once a new Service Worker takes over
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.update();
+      }).catch(() => {});
+      let refreshed = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshed) {
+          refreshed = true;
+          window.location.reload();
+        }
+      });
     }
 
     render();
