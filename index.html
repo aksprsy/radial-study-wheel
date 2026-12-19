@@ -28,23 +28,23 @@
     }
 
     .topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 52px;
+      position: fixed; top: 0; left: 0; right: 0; height: 50px;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 10px; background: rgba(13,17,23,0.95);
+      padding: 0 10px; background: rgba(13,17,23,0.96);
       border-bottom: 1px solid var(--border); z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; min-width: 0; }
     .topbar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .topbar-right { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
     button.pill {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 5px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
     button.pill.accent { border-color: var(--accent); color: var(--accent); }
     button.pill.green { border-color: var(--green); color: var(--green); }
 
     .ptr-banner {
-      position: fixed; top: 52px; left: 0; right: 0; height: 0;
+      position: fixed; top: 50px; left: 0; right: 0; height: 0;
       display: flex; align-items: center; justify-content: center;
       font-size: 12px; font-weight: 600; color: var(--accent);
       background: rgba(88,166,255,0.08); overflow: hidden;
@@ -52,68 +52,92 @@
     }
 
     .view {
-      position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
+      position: fixed; top: 50px; left: 0; right: 0; bottom: 0;
       display: none; flex-direction: column; overflow-y: auto;
-      padding: 14px 14px 36px;
+      padding: 12px 12px 28px;
       -webkit-overflow-scrolling: touch;
     }
     .view.active { display: flex; }
     .view.no-scroll { overflow: hidden; touch-action: none; }
+    /* Extra bottom space in Read Mode so last Q isn't hidden under sticky bar */
+    #viewRead { padding: 8px 10px 76px; }
 
     .section-label {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--muted); margin: 12px 4px 8px;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin: 10px 4px 6px;
     }
     .section-label:first-child { margin-top: 2px; }
 
-    .card-list { display: flex; flex-direction: column; gap: 8px; }
+    .card-list { display: flex; flex-direction: column; gap: 7px; }
     .list-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-radius: 12px; padding: 11px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer;
     }
     .list-card:active { background: var(--surface-2); }
     .list-card.warn-card { border-color: rgba(210,153,34,0.55); background: rgba(210,153,34,0.08); }
     .list-card.accent-card { border-color: rgba(88,166,255,0.5); background: rgba(88,166,255,0.08); }
     .card-info { flex: 1; min-width: 0; }
-    .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .card-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .btn-icon {
       background: transparent; border: 1px solid var(--border);
-      color: var(--muted); border-radius: 10px; width: 32px; height: 32px;
+      color: var(--muted); border-radius: 9px; width: 30px; height: 30px;
       display: flex; align-items: center; justify-content: center;
       font-size: 13px; cursor: pointer; flex-shrink: 0;
     }
     .btn-icon.del:active { border-color: var(--red); color: var(--red); }
 
     .empty-state {
-      text-align: center; padding: 28px 16px; color: var(--muted);
-      font-size: 13px; border: 1px dashed var(--border); border-radius: 14px;
+      text-align: center; padding: 24px 14px; color: var(--muted);
+      font-size: 12.5px; border: 1px dashed var(--border); border-radius: 12px;
     }
 
-    /* Read Mode Cards */
+    /* COMPACT READ MODE */
+    #readList { gap: 4px; }
     .read-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px 14px;
-      display: flex; flex-direction: column; gap: 6px;
+      border-radius: 8px; padding: 7px 10px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .read-row {
+      display: flex; align-items: baseline; gap: 6px;
+      font-size: 12.5px; line-height: 1.32;
     }
     .read-num {
-      font-size: 10.5px; font-weight: 700; color: var(--accent);
-      text-transform: uppercase; letter-spacing: 0.06em;
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      flex-shrink: 0; min-width: 20px;
     }
-    .read-q { font-size: 14.5px; font-weight: 600; line-height: 1.38; color: var(--text); }
+    .read-q { color: var(--text); font-weight: 500; flex: 1; }
     .read-ans {
-      font-size: 13.5px; font-weight: 700; color: var(--green);
-      background: rgba(63,185,80,0.12); border: 1px solid rgba(63,185,80,0.35);
-      border-radius: 10px; padding: 7px 10px; margin-top: 2px;
+      font-size: 11.5px; font-weight: 600; color: var(--green);
+      padding-left: 26px; line-height: 1.25;
     }
-    .start-quiz-btn {
-      width: 100%; padding: 14px; border-radius: 14px; margin-top: 10px;
-      background: rgba(88,166,255,0.14); border: 1.5px solid var(--accent);
-      color: var(--accent); font-size: 15px; font-weight: 700; cursor: pointer;
+    body.hide-ans .read-ans {
+      color: transparent; background: rgba(63,185,80,0.12);
+      border-radius: 4px; width: fit-content; min-width: 80px; margin-left: 26px; padding-left: 6px;
+    }
+
+    /* STICKY ("FROZEN") BOTTOM BAR FOR READ MODE */
+    .read-sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(13,17,23,0.96);
+      border-top: 1px solid var(--border);
+      display: none; gap: 8px; z-index: 25;
+    }
+    .read-sticky-bar.active { display: flex; }
+    .btn-sticky {
+      flex: 1; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .btn-sticky.toggle { flex: 0 0 auto; min-width: 112px; font-size: 12px; }
+    .btn-sticky.primary {
+      background: rgba(88,166,255,0.16); border: 1.5px solid var(--accent); color: var(--accent);
     }
 
     /* Quiz / Wheel View */
@@ -122,19 +146,19 @@
       width: 100%; height: 100%;
     }
     .prompt-card {
-      width: 100%; max-width: 440px; min-height: 112px;
-      padding: 16px 18px; border-radius: 18px;
+      width: 100%; max-width: 440px; min-height: 108px;
+      padding: 14px 16px; border-radius: 16px;
       background: var(--surface); border: 1.5px solid var(--border);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
       margin-top: 4px; flex-shrink: 0;
     }
     .prompt-label {
-      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--accent); margin-bottom: 8px; font-weight: 700;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 6px; font-weight: 700;
     }
-    .prompt-text { font-size: 17px; font-weight: 600; line-height: 1.38; color: var(--text); }
-    .prompt-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .prompt-text { font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--text); }
+    .prompt-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
 
     .arena {
       flex: 1; width: 100%;
@@ -151,15 +175,15 @@
 
     .node {
       position: absolute; max-width: 145px; min-width: 88px;
-      padding: 9px 13px; text-align: center;
+      padding: 8px 12px; text-align: center;
       background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: 14px; font-size: 12.5px; font-weight: 600;
+      border-radius: 12px; font-size: 12px; font-weight: 600;
       line-height: 1.25; color: var(--text);
       transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
       pointer-events: none;
     }
-    .node.n { top: -20px; left: 50%; transform: translateX(-50%); }
-    .node.s { bottom: -20px; left: 50%; transform: translateX(-50%); }
+    .node.n { top: -18px; left: 50%; transform: translateX(-50%); }
+    .node.s { bottom: -18px; left: 50%; transform: translateX(-50%); }
     .node.w { left: -10px; top: 50%; transform: translateY(-50%); }
     .node.e { right: -10px; top: 50%; transform: translateY(-50%); }
     .node.active {
@@ -197,9 +221,9 @@
       border: 1px solid var(--border); border-radius: 16px; padding: 16px;
       max-height: 90vh; overflow-y: auto;
     }
-    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal h3 { margin: 0 0 8px; font-size: 15.5px; }
     .modal p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
-    .field-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .field-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.05em; }
     input[type="text"], textarea {
       width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
@@ -257,11 +281,16 @@
     <div class="card-list" id="topicList"></div>
   </div>
 
-  <!-- READ MODE -->
+  <!-- COMPACT READ MODE -->
   <div class="view" id="viewRead">
     <div class="section-label" id="readHeader">Read Mode</div>
     <div class="card-list" id="readList"></div>
-    <button class="start-quiz-btn" id="btnStartQuizFromRead">Start Swipe Quiz →</button>
+  </div>
+
+  <!-- STICKY ("FROZEN") BOTTOM BAR FOR READ MODE -->
+  <div class="read-sticky-bar" id="readStickyBar">
+    <button class="btn-sticky toggle" id="btnToggleAns">Hide Answers</button>
+    <button class="btn-sticky primary" id="btnStartQuizFromRead">Start Swipe Quiz →</button>
   </div>
 
   <!-- QUIZ / SWIPE MODE -->
@@ -377,7 +406,7 @@
     let library = loadLibrary();
     let missed = JSON.parse(localStorage.getItem(MISSED_KEY) || '[]');
 
-    let view = 'home'; // 'home' | 'topics' | 'read' | 'quiz' | 'revise'
+    let view = 'home';
     let curSubject = null;
     let curTopic = null;
     let deck = [];
@@ -388,6 +417,8 @@
     const viewHome = document.getElementById('viewHome');
     const viewTopics = document.getElementById('viewTopics');
     const viewRead = document.getElementById('viewRead');
+    const readStickyBar = document.getElementById('readStickyBar');
+    const btnToggleAns = document.getElementById('btnToggleAns');
     const viewQuiz = document.getElementById('viewQuiz');
     const statusText = document.getElementById('statusText');
     const btnBack = document.getElementById('btnBack');
@@ -416,9 +447,14 @@
       viewHome.classList.toggle('active', name === 'home');
       viewTopics.classList.toggle('active', name === 'topics');
       viewRead.classList.toggle('active', name === 'read');
+      readStickyBar.classList.toggle('active', name === 'read');
       viewQuiz.classList.toggle('active', name === 'quiz' || name === 'revise');
       btnBack.style.display = name === 'home' ? 'none' : 'inline-block';
-      if (name === 'read') viewRead.scrollTop = 0;
+      if (name === 'read') {
+        viewRead.scrollTop = 0;
+        document.body.classList.remove('hide-ans');
+        btnToggleAns.textContent = 'Hide Answers';
+      }
       render();
     }
 
@@ -539,8 +575,10 @@
         card.className = 'read-card';
         const ansText = item.o[item.a] !== undefined ? item.o[item.a] : '';
         card.innerHTML = `
-          <div class="read-num">Q ${idx + 1} / ${deck.length}</div>
-          <div class="read-q">${escapeHtml(item.q)}</div>
+          <div class="read-row">
+            <span class="read-num">${idx + 1}.</span>
+            <span class="read-q">${escapeHtml(item.q)}</span>
+          </div>
           <div class="read-ans">✓ ${escapeHtml(ansText)}</div>
         `;
         readList.appendChild(card);
@@ -705,6 +743,11 @@
     btnBack.addEventListener('click', () => {
       if (view === 'quiz' || view === 'read') showView('topics');
       else showView('home');
+    });
+
+    btnToggleAns.addEventListener('click', () => {
+      const hidden = document.body.classList.toggle('hide-ans');
+      btnToggleAns.textContent = hidden ? 'Show Answers' : 'Hide Answers';
     });
 
     document.getElementById('btnStartQuizFromRead').addEventListener('click', () => {
