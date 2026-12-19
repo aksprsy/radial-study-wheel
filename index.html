@@ -27,25 +27,21 @@
       overflow: hidden;
     }
 
-    /* Top Bar */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; height: 52px;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 12px; background: rgba(13,17,23,0.95);
+      padding: 0 10px; background: rgba(13,17,23,0.95);
       border-bottom: 1px solid var(--border); z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; min-width: 0; }
     .topbar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .topbar-right { display: flex; gap: 6px; flex-shrink: 0; }
+    .topbar-right { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
     button.pill {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     button.pill.accent { border-color: var(--accent); color: var(--accent); }
-    button.pill.warn { border-color: var(--warn); color: var(--warn); }
-    button.pill.danger { border-color: var(--red); color: var(--red); }
 
-    /* Views */
     .view {
       position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
       display: none; flex-direction: column; overflow-y: auto;
@@ -54,7 +50,6 @@
     .view.active { display: flex; }
     .view.no-scroll { overflow: hidden; touch-action: none; }
 
-    /* Cards & Lists */
     .section-label {
       font-size: 11px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.08em; color: var(--muted); margin: 12px 4px 8px;
@@ -87,7 +82,6 @@
       font-size: 13px; border: 1px dashed var(--border); border-radius: 14px;
     }
 
-    /* Quiz / Wheel View */
     .quiz-wrap {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       width: 100%; height: 100%;
@@ -124,7 +118,7 @@
       position: absolute; max-width: 145px; min-width: 88px;
       padding: 9px 13px; text-align: center;
       background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: 14px; font-size: 13px; font-weight: 600;
+      border-radius: 14px; font-size: 12.5px; font-weight: 600;
       line-height: 1.25; color: var(--text);
       transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
       pointer-events: none;
@@ -158,7 +152,6 @@
       text-align: center; font-size: 11px; color: var(--muted); pointer-events: none;
     }
 
-    /* Modals */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
@@ -177,8 +170,8 @@
       border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
       font-size: 13px; user-select: text; -webkit-user-select: text;
     }
-    textarea { height: 150px; font-family: monospace; font-size: 11.5px; resize: none; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    textarea { height: 140px; font-family: monospace; font-size: 11.5px; resize: none; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -188,12 +181,12 @@
       <span class="topbar-title" id="statusText">Radial Study</span>
     </div>
     <div class="topbar-right">
-      <button class="pill accent" id="btnOpenImport">+ Add Book / JSON</button>
+      <button class="pill" id="btnRefresh" title="Refresh app update">↻</button>
+      <button class="pill accent" id="btnOpenImport">+ Add</button>
       <button class="pill" id="btnBackup">Backup</button>
     </div>
   </div>
 
-  <!-- VIEW 1: ORGANIZED HOME -->
   <div class="view active" id="viewHome">
     <div class="section-label">Subjects</div>
     <div class="card-list" id="subjectList"></div>
@@ -214,19 +207,17 @@
       <div class="list-card accent-card" id="cardAddBook">
         <div class="card-info">
           <div class="card-title">+ Add Book / Import Pages</div>
-          <div class="card-sub">Create a new subject or paste JSON pages</div>
+          <div class="card-sub">Paste JSON pages or restore a backup file</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- VIEW 2: BOOKS / TOPICS INSIDE A SUBJECT -->
   <div class="view" id="viewTopics">
     <div class="section-label" id="topicsHeader">Books & Topics</div>
     <div class="card-list" id="topicList"></div>
   </div>
 
-  <!-- VIEW 3: SWIPE-ONLY RADIAL WHEEL -->
   <div class="view no-scroll" id="viewQuiz">
     <div class="quiz-wrap">
       <div class="prompt-card">
@@ -252,18 +243,19 @@
     <div class="footer">Swipe puck toward option • Release in center to cancel</div>
   </div>
 
-  <!-- ADD BOOK / IMPORT JSON MODAL -->
   <div class="modal-bg" id="importModal">
     <div class="modal">
       <h3>Add Book / Import Pages</h3>
-      <p>Leave Subject/Book blank if it's already inside the pasted JSON, or fill them in to override where the questions go.</p>
+      <p>Paste a deck JSON pack below, or load a <strong>.json backup file</strong> exported from your laptop.</p>
       <label class="field-label" for="inpSubject">Subject (Optional override)</label>
-      <input type="text" id="inpSubject" placeholder="e.g. Polity, Geography, History" />
+      <input type="text" id="inpSubject" placeholder="e.g. General Science, Polity" />
       <label class="field-label" for="inpTopic">Book / Chapter / Pages (Optional override)</label>
-      <input type="text" id="inpTopic" placeholder="e.g. Lucent Static GK p.25" />
+      <input type="text" id="inpTopic" placeholder="e.g. SSC CGL PYQs (Q1–Q57)" />
       <label class="field-label" for="importInput">Paste JSON Question Pack</label>
       <textarea id="importInput" placeholder='{"subject":"Polity","topic":"Fundamental Duties","questions":[{"q":"Which Amendment added Fundamental Duties?","o":["42nd","44th","52nd","86th"],"a":0}]}'></textarea>
+      <input type="file" id="fileRestore" accept=".json,application/json" style="display:none;" />
       <div class="modal-actions">
+        <button class="pill" id="btnRestoreFile">Load Backup File</button>
         <button class="pill" id="btnCloseImport">Cancel</button>
         <button class="pill accent" id="btnSaveImport">Save Deck</button>
       </div>
@@ -337,7 +329,7 @@
     let library = loadLibrary();
     let missed = JSON.parse(localStorage.getItem(MISSED_KEY) || '[]');
 
-    let view = 'home'; // 'home' | 'topics' | 'quiz' | 'revise'
+    let view = 'home';
     let curSubject = null;
     let curTopic = null;
     let deck = [];
@@ -395,7 +387,7 @@
       subjectList.innerHTML = '';
       const subs = Object.keys(library);
       if (!subs.length) {
-        subjectList.innerHTML = '<div class="empty-state">No subjects yet. Tap <strong>+ Add Book / JSON</strong> to start.</div>';
+        subjectList.innerHTML = '<div class="empty-state">No subjects yet. Tap <strong>+ Add</strong> to start.</div>';
       } else {
         subs.forEach(sub => {
           const topicNames = Object.keys(library[sub] || {});
@@ -436,7 +428,7 @@
       const topicsObj = library[curSubject] || {};
       const topics = Object.keys(topicsObj);
       if (!topics.length) {
-        topicList.innerHTML = '<div class="empty-state">No books or topics here yet. Tap <strong>+ Add Book / JSON</strong> to add pages.</div>';
+        topicList.innerHTML = '<div class="empty-state">No books or topics here yet. Tap <strong>+ Add</strong> to add pages.</div>';
         return;
       }
       topics.forEach(topic => {
@@ -531,7 +523,6 @@
       }, isCorrect ? 320 : 900);
     }
 
-    // Swipe-only Joystick Logic
     let startX = 0, startY = 0, dragging = false, activeDir = -1;
     const DEADZONE = 24;
 
@@ -573,10 +564,20 @@
       activeDir = -1;
     });
 
-    // Navigation & Actions
     btnBack.addEventListener('click', () => {
       if (view === 'quiz') showView('topics');
       else showView('home');
+    });
+
+    // Manual Refresh Button: updates Service Worker & reloads latest app code
+    document.getElementById('btnRefresh').addEventListener('click', async () => {
+      if ('serviceWorker' in navigator) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) await reg.update();
+        } catch (e) {}
+      }
+      window.location.reload();
     });
 
     document.getElementById('cardRevise').querySelector('.card-info').addEventListener('click', () => {
@@ -595,7 +596,6 @@
       }
     });
 
-    // Import Modal
     const modal = document.getElementById('importModal');
     const openModal = () => {
       document.getElementById('inpSubject').value = (view === 'topics' && curSubject) ? curSubject : '';
@@ -623,6 +623,39 @@
       } catch {
         alert('Invalid JSON format. Need: {"subject":"...","topic":"...","questions":[{"q":"...","o":["a","b","c","d"],"a":0}]}');
       }
+    });
+
+    // Restore .json Backup File (merges cleanly)
+    const fileRestore = document.getElementById('fileRestore');
+    document.getElementById('btnRestoreFile').addEventListener('click', () => fileRestore.click());
+    fileRestore.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.library && typeof parsed.library === 'object') {
+            for (const [sub, topics] of Object.entries(parsed.library)) {
+              if (!library[sub]) library[sub] = {};
+              for (const [topic, qs] of Object.entries(topics)) {
+                library[sub][topic] = qs;
+              }
+            }
+            if (Array.isArray(parsed.missed)) missed = parsed.missed;
+            saveState();
+            modal.classList.remove('open');
+            showView('home');
+            alert('Backup restored!');
+          } else {
+            alert('Not a valid Radial Study backup file.');
+          }
+        } catch {
+          alert('Could not read JSON file.');
+        }
+        fileRestore.value = '';
+      };
+      reader.readAsText(file);
     });
 
     document.getElementById('btnBackup').addEventListener('click', () => {
