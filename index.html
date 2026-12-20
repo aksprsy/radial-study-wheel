@@ -43,6 +43,7 @@
     button.pill.accent { border-color: var(--accent); color: var(--accent); }
     button.pill.green { border-color: var(--green); color: var(--green); }
     button.pill.warn { border-color: var(--warn); color: var(--warn); }
+    button.pill.red { border-color: rgba(248,81,73,0.55); color: var(--red); }
 
     .ptr-banner {
       position: fixed; top: 50px; left: 0; right: 0; height: 0;
@@ -93,6 +94,7 @@
     .list-card:active { background: var(--surface-2); }
     .list-card.warn-card { border-color: rgba(210,153,34,0.55); background: rgba(210,153,34,0.08); }
     .list-card.star-card { border-color: rgba(240,200,70,0.5); background: rgba(210,153,34,0.06); }
+    .list-card.red-card { border-color: rgba(248,81,73,0.45); background: rgba(248,81,73,0.06); }
     .list-card.accent-card { border-color: rgba(88,166,255,0.5); background: rgba(88,166,255,0.08); }
     .card-info { flex: 1; min-width: 0; }
     .card-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -118,8 +120,8 @@
       font-size: 12px; border: 1px dashed var(--border); border-radius: 12px;
     }
 
-    /* COMPACT READ MODE & SEARCH RESULTS */
-    #readList, #searchResults { gap: 4px; }
+    /* COMPACT READ MODE, OUTDATED LIST & SEARCH RESULTS */
+    #readList, #searchResults, #outdatedList { gap: 4px; }
     .read-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 8px; padding: 7px 10px;
@@ -134,11 +136,13 @@
       flex-shrink: 0; min-width: 20px; padding-top: 1px;
     }
     .read-q { color: var(--text); font-weight: 500; flex: 1; }
-    .star-btn {
+    .row-btns { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .star-btn, .ban-btn {
       background: transparent; border: none; color: var(--muted);
-      font-size: 15px; line-height: 1; cursor: pointer; padding: 0 2px; flex-shrink: 0;
+      font-size: 15px; line-height: 1; cursor: pointer; padding: 0 3px; flex-shrink: 0;
     }
     .star-btn.starred { color: #f2cc60; }
+    .ban-btn:active { color: var(--red); }
     .read-ans {
       font-size: 11.5px; font-weight: 600; color: var(--green);
       padding-left: 26px; line-height: 1.25;
@@ -180,12 +184,18 @@
     .prompt-card {
       position: relative;
       width: 100%; max-width: 440px; min-height: 108px;
-      padding: 14px 36px 14px 16px; border-radius: 16px;
+      padding: 14px 36px 14px 36px; border-radius: 16px;
       background: var(--surface); border: 1.5px solid var(--border);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
       margin-top: 4px; flex-shrink: 0;
     }
+    .prompt-ban {
+      position: absolute; top: 8px; left: 10px;
+      background: transparent; border: none; color: var(--muted);
+      font-size: 17px; cursor: pointer; padding: 2px;
+    }
+    .prompt-ban:active { color: var(--red); }
     .prompt-star {
       position: absolute; top: 8px; right: 10px;
       background: transparent; border: none; color: var(--muted);
@@ -359,6 +369,13 @@
             <button class="pill warn" id="btnQuizStarred">Quiz</button>
           </div>
         </div>
+        <div class="list-card red-card" id="cardOutdated">
+          <div class="card-info">
+            <div class="card-title">⊘ Outdated Questions</div>
+            <div class="card-sub" id="outdatedSub">0 banned questions</div>
+          </div>
+          <span class="pill red">View</span>
+        </div>
       </div>
 
       <div class="section-label">Subjects</div>
@@ -380,6 +397,21 @@
   <div class="view" id="viewTopics">
     <div class="section-label" id="topicsHeader">Books & Topics</div>
     <div class="card-list" id="topicList"></div>
+    <div class="card-list" style="margin-top:8px;">
+      <div class="list-card red-card" id="cardSubjectOutdated" style="display:none;">
+        <div class="card-info">
+          <div class="card-title" id="subjectOutdatedTitle">⊘ Outdated Questions</div>
+          <div class="card-sub" id="subjectOutdatedSub">0 banned in this subject</div>
+        </div>
+        <span class="pill red">View</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTDATED / BANNED LIST VIEW -->
+  <div class="view" id="viewOutdated">
+    <div class="section-label" id="outdatedHeader">Outdated Questions</div>
+    <div class="card-list" id="outdatedList"></div>
   </div>
 
   <!-- COMPACT READ MODE -->
@@ -398,6 +430,7 @@
   <div class="view no-scroll" id="viewQuiz">
     <div class="quiz-wrap">
       <div class="prompt-card">
+        <button class="prompt-ban" id="quizBanBtn" title="Mark as outdated">⊘</button>
         <button class="prompt-star" id="quizStarBtn" title="Bookmark question">☆</button>
         <div class="prompt-label" id="hubLabel">Q 1 / 1</div>
         <div class="prompt-text" id="hubText">Loading...</div>
@@ -466,6 +499,7 @@
     const MISSED_KEY = 'radial_wheel_missed_v1';
     const STARRED_KEY = 'radial_wheel_starred_v1';
     const SCORES_KEY = 'radial_wheel_scores_v1';
+    const OUTDATED_KEY = 'radial_wheel_outdated_v1';
 
     const DEFAULT_LIB = {
       "Polity": {
@@ -531,10 +565,12 @@
     let missed = JSON.parse(localStorage.getItem(MISSED_KEY) || '[]');
     let starred = JSON.parse(localStorage.getItem(STARRED_KEY) || '[]');
     let scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '{}');
+    let outdated = JSON.parse(localStorage.getItem(OUTDATED_KEY) || '[]');
 
     let view = 'home';
     let curSubject = null;
     let curTopic = null;
+    let outdatedFilterSub = null; // null = all subjects
     let isStarredDeck = false;
     let isMixedDeck = false;
     let isMissedDeck = false;
@@ -548,6 +584,7 @@
 
     const viewHome = document.getElementById('viewHome');
     const viewTopics = document.getElementById('viewTopics');
+    const viewOutdated = document.getElementById('viewOutdated');
     const viewRead = document.getElementById('viewRead');
     const readStickyBar = document.getElementById('readStickyBar');
     const btnToggleAns = document.getElementById('btnToggleAns');
@@ -558,10 +595,16 @@
     const subjectList = document.getElementById('subjectList');
     const topicList = document.getElementById('topicList');
     const topicsHeader = document.getElementById('topicsHeader');
+    const outdatedHeader = document.getElementById('outdatedHeader');
+    const outdatedList = document.getElementById('outdatedList');
     const readHeader = document.getElementById('readHeader');
     const readList = document.getElementById('readList');
     const reviseSub = document.getElementById('reviseSub');
     const starredSub = document.getElementById('starredSub');
+    const outdatedSub = document.getElementById('outdatedSub');
+    const cardSubjectOutdated = document.getElementById('cardSubjectOutdated');
+    const subjectOutdatedTitle = document.getElementById('subjectOutdatedTitle');
+    const subjectOutdatedSub = document.getElementById('subjectOutdatedSub');
     const ptrBanner = document.getElementById('ptrBanner');
 
     const ring = document.getElementById('ring');
@@ -570,6 +613,7 @@
     const hubText = document.getElementById('hubText');
     const hubSub = document.getElementById('hubSub');
     const quizStarBtn = document.getElementById('quizStarBtn');
+    const quizBanBtn = document.getElementById('quizBanBtn');
     const nodes = [0,1,2,3].map(i => document.getElementById('node' + i));
 
     const searchInput = document.getElementById('searchInput');
@@ -584,6 +628,7 @@
       localStorage.setItem(MISSED_KEY, JSON.stringify(missed));
       localStorage.setItem(STARRED_KEY, JSON.stringify(starred));
       localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
+      localStorage.setItem(OUTDATED_KEY, JSON.stringify(outdated));
     }
 
     function isStarred(qText) {
@@ -598,6 +643,56 @@
       return idx < 0;
     }
 
+    function findQuestionOrigin(qText) {
+      for (const [sub, topics] of Object.entries(library)) {
+        for (const [topic, qs] of Object.entries(topics || {})) {
+          if (qs.some(item => item.q === qText)) {
+            return { sub, topic };
+          }
+        }
+      }
+      return { sub: curSubject || 'General', topic: curTopic || 'General' };
+    }
+
+    function markOutdated(rawItem, knownSub, knownTopic) {
+      const qText = rawItem.q;
+      const origin = (knownSub && knownTopic) ? { sub: knownSub, topic: knownTopic } : findQuestionOrigin(qText);
+
+      // Remove from active library deck(s)
+      for (const topics of Object.values(library)) {
+        for (const topicName of Object.keys(topics || {})) {
+          topics[topicName] = topics[topicName].filter(item => item.q !== qText);
+        }
+      }
+      // Remove from missed & starred
+      missed = missed.filter(item => item.q !== qText);
+      starred = starred.filter(item => item.q !== qText);
+
+      // Add to outdated if not already present
+      if (!outdated.some(entry => entry.q === qText)) {
+        outdated.push({
+          q: rawItem.q,
+          o: rawItem.o,
+          a: rawItem.a,
+          sub: origin.sub,
+          topic: origin.topic
+        });
+      }
+      saveState();
+    }
+
+    function restoreOutdated(entry) {
+      const sub = entry.sub || 'General';
+      const topic = entry.topic || 'Restored';
+      if (!library[sub]) library[sub] = {};
+      if (!library[sub][topic]) library[sub][topic] = [];
+      if (!library[sub][topic].some(item => item.q === entry.q)) {
+        library[sub][topic].push({ q: entry.q, o: entry.o, a: entry.a });
+      }
+      outdated = outdated.filter(item => item.q !== entry.q);
+      saveState();
+    }
+
     function scoreKey(sub, topic) {
       return `${sub}|||${topic}`;
     }
@@ -606,6 +701,7 @@
       view = name;
       viewHome.classList.toggle('active', name === 'home');
       viewTopics.classList.toggle('active', name === 'topics');
+      viewOutdated.classList.toggle('active', name === 'outdated');
       viewRead.classList.toggle('active', name === 'read');
       readStickyBar.classList.toggle('active', name === 'read');
       btnClearMissedInRead.style.display = (name === 'read' && isMissedDeck) ? 'inline-block' : 'none';
@@ -680,7 +776,10 @@
           <div class="read-row">
             <span class="read-num">${m.num}.</span>
             <span class="read-q">${escapeHtml(m.item.q)}</span>
-            <button class="star-btn ${starClass}" title="Bookmark">${starClass ? '★' : '☆'}</button>
+            <div class="row-btns">
+              <button class="ban-btn" title="Mark as outdated">⊘</button>
+              <button class="star-btn ${starClass}" title="Bookmark">${starClass ? '★' : '☆'}</button>
+            </div>
           </div>
           <div class="read-ans">✓ ${escapeHtml(ansText)}</div>
           <div class="search-meta">${escapeHtml(m.sub)} • ${escapeHtml(m.topic)}</div>
@@ -691,6 +790,12 @@
           sBtn.classList.toggle('starred', now);
           sBtn.textContent = now ? '★' : '☆';
           starredSub.textContent = `${starred.length} bookmarked question(s)`;
+        });
+        card.querySelector('.ban-btn').addEventListener('click', () => {
+          if (confirm('Mark this question as outdated? It will be moved out of active quizzes.')) {
+            markOutdated(m.item, m.sub, m.topic);
+            renderHome();
+          }
         });
         searchResults.appendChild(card);
       });
@@ -736,6 +841,9 @@
       starredSub.textContent = starred.length > 0
         ? `${starred.length} bookmarked question(s)`
         : 'Tap ☆ on any question to bookmark';
+      outdatedSub.textContent = outdated.length > 0
+        ? `${outdated.length} outdated question(s) banned`
+        : 'Tap ⊘ on any question to mark outdated';
       renderSearch();
     }
 
@@ -747,57 +855,102 @@
       const topics = Object.keys(topicsObj);
       if (!topics.length) {
         topicList.innerHTML = '<div class="empty-state">No books or topics here yet. Tap <strong>+ Add</strong> to add pages.</div>';
+      } else {
+        topics.forEach(topic => {
+          const count = topicsObj[topic].length;
+          const sc = scores[scoreKey(curSubject, topic)];
+          let scoreHtml = '';
+          if (sc && sc.total > 0) {
+            const pct = Math.round((sc.correct / sc.total) * 100);
+            const cls = pct >= 75 ? 'high' : pct < 50 ? 'low' : '';
+            scoreHtml = `<span class="score-badge ${cls}">Score: ${sc.correct}/${sc.total} (${pct}%)</span>`;
+          }
+          const card = document.createElement('div');
+          card.className = 'list-card';
+          card.innerHTML = `
+            <div class="card-info">
+              <div class="card-title">${escapeHtml(topic)}</div>
+              <div class="card-sub"><span>${count} questions</span>${scoreHtml}</div>
+            </div>
+            <div class="card-actions">
+              <button class="pill green btn-read">Read</button>
+              <button class="pill accent btn-quiz">Quiz</button>
+              <button class="btn-icon del" title="Delete book/topic">🗑️</button>
+            </div>
+          `;
+          card.querySelector('.btn-read').addEventListener('click', (e) => {
+            e.stopPropagation();
+            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
+            deck = [...topicsObj[topic]];
+            showView('read');
+          });
+          card.querySelector('.btn-quiz').addEventListener('click', (e) => {
+            e.stopPropagation();
+            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
+            deck = [...topicsObj[topic]];
+            startQuizSession();
+          });
+          card.querySelector('.card-info').addEventListener('click', () => {
+            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
+            deck = [...topicsObj[topic]];
+            showView('read');
+          });
+          card.querySelector('.del').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (confirm(`Delete "${topic}" from ${curSubject}?`)) {
+              delete library[curSubject][topic];
+              delete scores[scoreKey(curSubject, topic)];
+              saveState();
+              renderTopics();
+            }
+          });
+          topicList.appendChild(card);
+        });
+      }
+
+      const subOutCount = outdated.filter(item => item.sub === curSubject).length;
+      if (subOutCount > 0) {
+        cardSubjectOutdated.style.display = 'flex';
+        subjectOutdatedTitle.textContent = `⊘ Outdated in ${curSubject}`;
+        subjectOutdatedSub.textContent = `${subOutCount} banned question(s) — tap to view or restore`;
+      } else {
+        cardSubjectOutdated.style.display = 'none';
+      }
+    }
+
+    function renderOutdated() {
+      const items = outdatedFilterSub
+        ? outdated.filter(item => item.sub === outdatedFilterSub)
+        : outdated;
+      statusText.textContent = outdatedFilterSub ? `Outdated (${outdatedFilterSub})` : 'Outdated';
+      outdatedHeader.textContent = outdatedFilterSub
+        ? `⊘ Outdated — ${outdatedFilterSub} (${items.length})`
+        : `⊘ All Outdated Questions (${items.length})`;
+      outdatedList.innerHTML = '';
+
+      if (!items.length) {
+        outdatedList.innerHTML = '<div class="empty-state">No outdated questions here.</div>';
         return;
       }
-      topics.forEach(topic => {
-        const count = topicsObj[topic].length;
-        const sc = scores[scoreKey(curSubject, topic)];
-        let scoreHtml = '';
-        if (sc && sc.total > 0) {
-          const pct = Math.round((sc.correct / sc.total) * 100);
-          const cls = pct >= 75 ? 'high' : pct < 50 ? 'low' : '';
-          scoreHtml = `<span class="score-badge ${cls}">Score: ${sc.correct}/${sc.total} (${pct}%)</span>`;
-        }
+
+      items.forEach((item, idx) => {
         const card = document.createElement('div');
-        card.className = 'list-card';
+        card.className = 'read-card';
+        const ansText = item.o[item.a] !== undefined ? item.o[item.a] : '';
         card.innerHTML = `
-          <div class="card-info">
-            <div class="card-title">${escapeHtml(topic)}</div>
-            <div class="card-sub"><span>${count} questions</span>${scoreHtml}</div>
+          <div class="read-row">
+            <span class="read-num">${idx + 1}.</span>
+            <span class="read-q">${escapeHtml(item.q)}</span>
+            <button class="pill green" style="padding:3px 8px;font-size:10.5px;">Dated</button>
           </div>
-          <div class="card-actions">
-            <button class="pill green btn-read">Read</button>
-            <button class="pill accent btn-quiz">Quiz</button>
-            <button class="btn-icon del" title="Delete book/topic">🗑️</button>
-          </div>
+          <div class="read-ans">✓ ${escapeHtml(ansText)}</div>
+          <div class="search-meta">${escapeHtml(item.sub || 'General')} • ${escapeHtml(item.topic || 'General')}</div>
         `;
-        card.querySelector('.btn-read').addEventListener('click', (e) => {
-          e.stopPropagation();
-          curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
-          deck = [...topicsObj[topic]];
-          showView('read');
+        card.querySelector('button').addEventListener('click', () => {
+          restoreOutdated(item);
+          renderOutdated();
         });
-        card.querySelector('.btn-quiz').addEventListener('click', (e) => {
-          e.stopPropagation();
-          curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
-          deck = [...topicsObj[topic]];
-          startQuizSession();
-        });
-        card.querySelector('.card-info').addEventListener('click', () => {
-          curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
-          deck = [...topicsObj[topic]];
-          showView('read');
-        });
-        card.querySelector('.del').addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (confirm(`Delete "${topic}" from ${curSubject}?`)) {
-            delete library[curSubject][topic];
-            delete scores[scoreKey(curSubject, topic)];
-            saveState();
-            renderTopics();
-          }
-        });
-        topicList.appendChild(card);
+        outdatedList.appendChild(card);
       });
     }
 
@@ -822,7 +975,10 @@
           <div class="read-row">
             <span class="read-num">${idx + 1}.</span>
             <span class="read-q">${escapeHtml(item.q)}</span>
-            <button class="star-btn ${starClass}" title="Bookmark">${starClass ? '★' : '☆'}</button>
+            <div class="row-btns">
+              <button class="ban-btn" title="Mark as outdated">⊘</button>
+              <button class="star-btn ${starClass}" title="Bookmark">${starClass ? '★' : '☆'}</button>
+            </div>
           </div>
           <div class="read-ans">✓ ${escapeHtml(ansText)}</div>
         `;
@@ -833,6 +989,13 @@
           sBtn.textContent = now ? '★' : '☆';
           if (isStarredDeck && !now) {
             deck = [...starred];
+            renderRead();
+          }
+        });
+        card.querySelector('.ban-btn').addEventListener('click', () => {
+          if (confirm('Mark this question as outdated? It will be moved out of active quizzes.')) {
+            markOutdated(item, isStarredDeck || isMissedDeck ? null : curSubject, isStarredDeck || isMissedDeck ? null : curTopic);
+            deck = deck.filter(d => d.q !== item.q);
             renderRead();
           }
         });
@@ -880,6 +1043,7 @@
       saveState();
       if (view === 'home') renderHome();
       else if (view === 'topics') renderTopics();
+      else if (view === 'outdated') renderOutdated();
       else if (view === 'read') renderRead();
       else renderQuiz();
     }
@@ -902,7 +1066,7 @@
       window.location.reload();
     }
 
-    [viewHome, viewTopics].forEach(el => {
+    [viewHome, viewTopics, viewOutdated].forEach(el => {
       let ptrStartY = 0, ptrPull = 0, ptrActive = false;
       el.addEventListener('touchstart', (e) => {
         if (el.scrollTop === 0 && e.touches.length === 1) {
@@ -1018,12 +1182,33 @@
       quizStarBtn.textContent = now ? '★' : '☆';
     });
 
+    quizBanBtn.addEventListener('click', () => {
+      if (!currentShuffled) return;
+      if (!confirm('Mark this question as outdated? It will be moved out of active quizzes.')) return;
+      const raw = currentShuffled.raw;
+      markOutdated(raw, isStarredDeck || isMixedDeck || isMissedDeck ? null : curSubject, isStarredDeck || isMixedDeck || isMissedDeck ? null : curTopic);
+      if (view === 'quiz') {
+        deck = deck.filter(item => item.q !== raw.q);
+        sessionTotal = deck.length;
+        if (qIndex >= deck.length) {
+          showView((isStarredDeck || isMixedDeck || isMissedDeck) ? 'home' : 'topics');
+          return;
+        }
+      }
+      render();
+    });
+
     searchInput.addEventListener('input', renderSearch);
     searchClear.addEventListener('click', () => { searchInput.value = ''; renderSearch(); });
 
     btnBack.addEventListener('click', () => {
-      if (isStarredDeck || isMixedDeck || isMissedDeck || view === 'topics' || view === 'revise') showView('home');
-      else showView('topics');
+      if (view === 'outdated') {
+        showView(outdatedFilterSub ? 'topics' : 'home');
+      } else if (isStarredDeck || isMixedDeck || isMissedDeck || view === 'topics' || view === 'revise') {
+        showView('home');
+      } else {
+        showView('topics');
+      }
     });
 
     btnToggleAns.addEventListener('click', () => {
@@ -1052,6 +1237,16 @@
     });
 
     document.getElementById('btnRefresh').addEventListener('click', forceRefresh);
+
+    // Outdated entry points
+    document.getElementById('cardOutdated').addEventListener('click', () => {
+      outdatedFilterSub = null;
+      showView('outdated');
+    });
+    cardSubjectOutdated.addEventListener('click', () => {
+      outdatedFilterSub = curSubject;
+      showView('outdated');
+    });
 
     // Wrong Questions Card: Read, Quiz, Clear
     document.getElementById('btnReadMissed').addEventListener('click', (e) => {
@@ -1167,6 +1362,7 @@
         }
         if (Array.isArray(parsed.missed)) addQuestionsDedup(missed, parsed.missed);
         if (Array.isArray(parsed.starred)) addQuestionsDedup(starred, parsed.starred);
+        if (Array.isArray(parsed.outdated)) addQuestionsDedup(outdated, parsed.outdated);
         if (parsed.scores && typeof parsed.scores === 'object') {
           scores = { ...scores, ...parsed.scores };
         }
@@ -1244,7 +1440,7 @@
     });
 
     document.getElementById('btnBackup').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ library, missed, starred, scores }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ library, missed, starred, scores, outdated }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `radial-study-backup-${new Date().toISOString().slice(0,10)}.json`;
