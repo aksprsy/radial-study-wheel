@@ -386,7 +386,7 @@
         <div class="list-card accent-card" id="cardAddBook">
           <div class="card-info">
             <div class="card-title">+ Add Book / Import Pages</div>
-            <div class="card-sub">Paste JSON pages or restore a backup file (auto-skips duplicates)</div>
+            <div class="card-sub">Load a deck or backup .json file, or paste JSON (auto-skips duplicates)</div>
           </div>
         </div>
       </div>
@@ -457,7 +457,7 @@
   <div class="modal-bg" id="importModal">
     <div class="modal">
       <h3>Add Book / Import Pages</h3>
-      <p>Paste a <strong>single deck JSON</strong> or a <strong>full backup JSON</strong> below, or load a <strong>.json backup file</strong>. Duplicates are skipped automatically.</p>
+      <p>Tap <strong>Load JSON File</strong> to import a downloaded <strong>deck or backup .json</strong> directly without copying, or paste JSON below. Duplicates are skipped automatically.</p>
       <label class="field-label" for="inpSubject">Subject (Optional override for single deck)</label>
       <input type="text" id="inpSubject" placeholder="e.g. General Science, Polity" />
       <label class="field-label" for="inpTopic">Book / Chapter / Pages (Optional override)</label>
@@ -466,7 +466,7 @@
       <textarea id="importInput" placeholder='Paste single deck JSON or full backup JSON here...'></textarea>
       <input type="file" id="fileRestore" accept=".json,application/json" style="display:none;" />
       <div class="modal-actions">
-        <button class="pill" id="btnRestoreFile">Load Backup File</button>
+        <button class="pill green" id="btnRestoreFile">Load JSON File</button>
         <button class="pill" id="btnCloseImport">Cancel</button>
         <button class="pill accent" id="btnSaveImport">Save / Restore</button>
       </div>
@@ -570,7 +570,7 @@
     let view = 'home';
     let curSubject = null;
     let curTopic = null;
-    let outdatedFilterSub = null; // null = all subjects
+    let outdatedFilterSub = null;
     let isStarredDeck = false;
     let isMixedDeck = false;
     let isMissedDeck = false;
@@ -658,17 +658,14 @@
       const qText = rawItem.q;
       const origin = (knownSub && knownTopic) ? { sub: knownSub, topic: knownTopic } : findQuestionOrigin(qText);
 
-      // Remove from active library deck(s)
       for (const topics of Object.values(library)) {
         for (const topicName of Object.keys(topics || {})) {
           topics[topicName] = topics[topicName].filter(item => item.q !== qText);
         }
       }
-      // Remove from missed & starred
       missed = missed.filter(item => item.q !== qText);
       starred = starred.filter(item => item.q !== qText);
 
-      // Add to outdated if not already present
       if (!outdated.some(entry => entry.q === qText)) {
         outdated.push({
           q: rawItem.q,
@@ -1238,7 +1235,6 @@
 
     document.getElementById('btnRefresh').addEventListener('click', forceRefresh);
 
-    // Outdated entry points
     document.getElementById('cardOutdated').addEventListener('click', () => {
       outdatedFilterSub = null;
       showView('outdated');
@@ -1248,7 +1244,6 @@
       showView('outdated');
     });
 
-    // Wrong Questions Card: Read, Quiz, Clear
     document.getElementById('btnReadMissed').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!missed.length) return alert('No wrong questions waiting right now.');
@@ -1423,14 +1418,32 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
+
+          // 1. Full backup JSON
           const b = mergeBackup(parsed);
           if (b.ok) {
             modal.classList.remove('open');
             showView('home');
             alert(`Backup restored! Added ${b.added} new Q(s), skipped ${b.skipped} duplicate(s).`);
-          } else {
-            alert('Not a valid Radial Study backup file.');
+            return;
           }
+
+          // 2. Single deck JSON file
+          const sub = document.getElementById('inpSubject').value.trim() || parsed.subject;
+          const topic = document.getElementById('inpTopic').value.trim() || parsed.topic;
+          const qs = parsed.questions;
+          if (sub && topic && Array.isArray(qs)) {
+            if (!library[sub]) library[sub] = {};
+            if (!library[sub][topic]) library[sub][topic] = [];
+            const res = addQuestionsDedup(library[sub][topic], qs);
+            modal.classList.remove('open');
+            curSubject = sub;
+            showView('topics');
+            alert(`Added ${res.added} new Q(s) to "${topic}". Skipped ${res.skipped} duplicate(s).`);
+            return;
+          }
+
+          alert('Not a valid Radial Study backup or deck JSON file.');
         } catch {
           alert('Could not read JSON file.');
         }
