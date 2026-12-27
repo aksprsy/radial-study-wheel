@@ -114,6 +114,7 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 13px; cursor: pointer; flex-shrink: 0;
     }
+    .btn-icon.move:active { border-color: var(--accent); color: var(--accent); }
     .btn-icon.del:active { border-color: var(--red); color: var(--red); }
 
     .empty-state {
@@ -230,7 +231,7 @@
       background: var(--bg); border: 1px solid var(--border);
       font-size: 12px; line-height: 1.28; color: var(--text);
       text-align: left; cursor: pointer;
-      transition: border-color 0.1s ease, background 0.1s ease;
+      transition: border-color 0.1s ease, background 0.1s ease, box-shadow 0.1s ease;
     }
     .opt-key {
       font-size: 11px; font-weight: 800; color: var(--accent);
@@ -244,6 +245,12 @@
       border-color: rgba(63,185,80,0.55); background: rgba(63,185,80,0.1);
     }
     .opt-row.hint-correct .opt-key { color: var(--green); }
+    /* Brighter green glow when swiping toward the hinted correct answer */
+    .opt-row.hint-correct.active {
+      border-color: var(--green);
+      background: rgba(63,185,80,0.34);
+      box-shadow: 0 0 12px rgba(63,185,80,0.4);
+    }
     .opt-row.correct {
       border-color: var(--green); background: rgba(63,185,80,0.22);
     }
@@ -757,6 +764,46 @@
       return `${sub}|||${topic}`;
     }
 
+    function moveOrMergeSubject(srcSub) {
+      const otherSubs = Object.keys(library).filter(s => s !== srcSub);
+      const hint = otherSubs.length ? `\nExisting: ${otherSubs.join(', ')}` : '';
+      const rawTarget = prompt(`Move / merge "${srcSub}" into which subject?${hint}`, otherSubs[0] || '');
+      if (!rawTarget) return;
+      const targetSub = rawTarget.trim();
+      if (!targetSub || targetSub === srcSub) return;
+
+      if (!library[targetSub]) library[targetSub] = {};
+      const srcTopics = library[srcSub] || {};
+      let added = 0, skipped = 0;
+
+      for (const [topic, qs] of Object.entries(srcTopics)) {
+        if (!library[targetSub][topic]) {
+          library[targetSub][topic] = [...qs];
+          added += qs.length;
+        } else {
+          const res = addQuestionsDedup(library[targetSub][topic], qs);
+          added += res.added;
+          skipped += res.skipped;
+        }
+        const oldSk = scoreKey(srcSub, topic);
+        const newSk = scoreKey(targetSub, topic);
+        if (scores[oldSk]) {
+          if (!scores[newSk]) scores[newSk] = scores[oldSk];
+          delete scores[oldSk];
+        }
+      }
+
+      // Update subject tag on any outdated questions belonging to srcSub
+      outdated.forEach(item => {
+        if (item.sub === srcSub) item.sub = targetSub;
+      });
+
+      delete library[srcSub];
+      saveState();
+      renderHome();
+      alert(`Moved "${srcSub}" into "${targetSub}" (${added} Q(s) moved, ${skipped} duplicate(s) skipped).`);
+    }
+
     function showView(name) {
       view = name;
       viewHome.classList.toggle('active', name === 'home');
@@ -878,11 +925,18 @@
               <div class="card-title">${escapeHtml(sub)}</div>
               <div class="card-sub">${topicNames.length} book/topic(s) • ${totalQs} questions</div>
             </div>
-            <button class="btn-icon del" title="Delete subject">🗑️</button>
+            <div class="card-actions">
+              <button class="btn-icon move" title="Move / merge subject">⇄</button>
+              <button class="btn-icon del" title="Delete subject">🗑️</button>
+            </div>
           `;
           card.querySelector('.card-info').addEventListener('click', () => {
             curSubject = sub;
             showView('topics');
+          });
+          card.querySelector('.move').addEventListener('click', (e) => {
+            e.stopPropagation();
+            moveOrMergeSubject(sub);
           });
           card.querySelector('.del').addEventListener('click', (e) => {
             e.stopPropagation();
