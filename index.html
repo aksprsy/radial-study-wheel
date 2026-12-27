@@ -62,6 +62,7 @@
     .view.active { display: flex; }
     .view.no-scroll { overflow: hidden; touch-action: none; }
     #viewRead { padding: 8px 10px 76px; }
+    #viewQuiz { padding: 8px 10px 10px; }
 
     /* Search bar */
     .search-wrap { position: relative; margin-bottom: 6px; }
@@ -176,101 +177,151 @@
       background: rgba(88,166,255,0.16); border: 1.5px solid var(--accent); color: var(--accent);
     }
 
-    /* Quiz / Wheel View */
+    /* Quiz / Wheel View (Full Question + A/B/C/D Options + Clean Letter Wheel) */
     .quiz-wrap {
       flex: 1; display: flex; flex-direction: column; align-items: center;
-      width: 100%; height: 100%;
+      justify-content: space-between; width: 100%; height: 100%; gap: 6px;
     }
     .prompt-card {
-      position: relative;
-      width: 100%; max-width: 440px; min-height: 108px;
-      padding: 14px 36px 14px 36px; border-radius: 16px;
+      width: 100%; max-width: 480px;
+      padding: 10px 12px 10px; border-radius: 14px;
       background: var(--surface); border: 1.5px solid var(--border);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-      margin-top: 4px; flex-shrink: 0;
+      display: flex; flex-direction: column;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      flex-shrink: 1; max-height: 58vh; overflow-y: auto;
     }
-    .prompt-ban {
-      position: absolute; top: 8px; left: 10px;
+    .prompt-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; margin-bottom: 6px;
+    }
+    .prompt-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .prompt-head-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .prompt-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); font-weight: 700; white-space: nowrap;
+    }
+    .prompt-score {
+      font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap;
+    }
+    .hint-toggle {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .hint-toggle.on {
+      color: var(--green); border-color: var(--green); background: rgba(63,185,80,0.14);
+    }
+    .prompt-ban, .prompt-star {
       background: transparent; border: none; color: var(--muted);
-      font-size: 17px; cursor: pointer; padding: 2px;
+      font-size: 17px; line-height: 1; cursor: pointer; padding: 2px 4px;
     }
     .prompt-ban:active { color: var(--red); }
-    .prompt-star {
-      position: absolute; top: 8px; right: 10px;
-      background: transparent; border: none; color: var(--muted);
-      font-size: 19px; cursor: pointer; padding: 2px;
-    }
     .prompt-star.starred { color: #f2cc60; }
-    .prompt-label {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--accent); margin-bottom: 6px; font-weight: 700;
-    }
-    .prompt-text { font-size: 15.5px; font-weight: 600; line-height: 1.35; color: var(--text); }
-    .prompt-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
 
+    .prompt-text {
+      font-size: 13.5px; font-weight: 600; line-height: 1.32;
+      color: var(--text); margin-bottom: 8px; text-align: left;
+    }
+
+    .opt-list { display: flex; flex-direction: column; gap: 4px; }
+    .opt-row {
+      display: flex; align-items: flex-start; gap: 7px;
+      padding: 6px 8px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; line-height: 1.28; color: var(--text);
+      text-align: left; cursor: pointer;
+      transition: border-color 0.1s ease, background 0.1s ease;
+    }
+    .opt-key {
+      font-size: 11px; font-weight: 800; color: var(--accent);
+      min-width: 16px; flex-shrink: 0; padding-top: 1px;
+    }
+    .opt-txt { flex: 1; }
+    .opt-row.active {
+      border-color: var(--accent); background: rgba(88,166,255,0.14);
+    }
+    .opt-row.hint-correct {
+      border-color: rgba(63,185,80,0.55); background: rgba(63,185,80,0.1);
+    }
+    .opt-row.hint-correct .opt-key { color: var(--green); }
+    .opt-row.correct {
+      border-color: var(--green); background: rgba(63,185,80,0.22);
+    }
+    .opt-row.correct .opt-key { color: var(--green); }
+    .opt-row.wrong {
+      border-color: var(--red); background: rgba(248,81,73,0.22);
+    }
+    .opt-row.wrong .opt-key { color: var(--red); }
+
+    /* Compact A/B/C/D Letter Wheel in Thumb Zone */
     .arena {
       flex: 1; width: 100%;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 170px; padding-bottom: 14px;
     }
     .ring {
-      position: relative; width: min(86vw, 330px); height: min(86vw, 330px);
-      border-radius: 50%; border: 2px dashed var(--border);
+      position: relative; width: 172px; height: 172px;
+      border-radius: 50%; border: 1.5px dashed var(--border);
       display: flex; align-items: center; justify-content: center;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .ring.flash-correct { border-color: var(--green); box-shadow: 0 0 32px rgba(63,185,80,0.45); }
-    .ring.flash-wrong { border-color: var(--red); box-shadow: 0 0 32px rgba(248,81,73,0.45); }
+    .ring.flash-correct { border-color: var(--green); box-shadow: 0 0 28px rgba(63,185,80,0.45); }
+    .ring.flash-wrong { border-color: var(--red); box-shadow: 0 0 28px rgba(248,81,73,0.45); }
 
     .node {
-      position: absolute; max-width: 145px; min-width: 88px;
-      padding: 8px 12px; text-align: center;
+      position: absolute; width: 42px; height: 42px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
       background: var(--surface); border: 1.5px solid var(--border);
-      border-radius: 12px; font-size: 12px; font-weight: 600;
-      line-height: 1.25; color: var(--text);
+      font-size: 14px; font-weight: 800; color: var(--text);
       transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
-      pointer-events: none;
+      cursor: pointer;
     }
     .node.n { top: -18px; left: 50%; transform: translateX(-50%); }
     .node.s { bottom: -18px; left: 50%; transform: translateX(-50%); }
-    .node.w { left: -10px; top: 50%; transform: translateY(-50%); }
-    .node.e { right: -10px; top: 50%; transform: translateY(-50%); }
-    .node.active {
+    .node.w { left: -18px; top: 50%; transform: translateY(-50%); }
+    .node.e { right: -18px; top: 50%; transform: translateY(-50%); }
+    .node.n.active, .node.s.active {
       border-color: var(--accent); background: #1f2d3d;
-      transform: translateX(-50%) scale(1.08);
+      transform: translateX(-50%) scale(1.16);
     }
-    .node.w.active, .node.e.active { transform: translateY(-50%) scale(1.08); }
-    .node.correct { border-color: var(--green); background: rgba(63,185,80,0.22); }
-    .node.wrong { border-color: var(--red); background: rgba(248,81,73,0.22); }
-    .node.empty { opacity: 0.25; pointer-events: none; }
+    .node.w.active, .node.e.active {
+      border-color: var(--accent); background: #1f2d3d;
+      transform: translateY(-50%) scale(1.16);
+    }
+    .node.correct { border-color: var(--green); background: rgba(63,185,80,0.28); color: #fff; }
+    .node.wrong { border-color: var(--red); background: rgba(248,81,73,0.28); color: #fff; }
+    .node.empty { opacity: 0.2; pointer-events: none; }
 
-    /* Small green dot hint for Wrong-Question Revision quiz mode */
+    /* Green dot hint for Read+Swipe / Wrong-Question Revision */
     .node.revise-hint::after {
       content: "";
       position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 10px;
-      height: 10px;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: var(--green);
       border: 2px solid var(--bg);
-      box-shadow: 0 0 6px rgba(63,185,80,0.8);
+      box-shadow: 0 0 6px rgba(63,185,80,0.85);
     }
 
-    /* Clean minimal center dot */
+    /* Clean minimal center dot with smooth snap-back */
     .hub {
-      width: 30px; height: 30px; border-radius: 50%;
+      width: 28px; height: 28px; border-radius: 50%;
       background: #161b22; border: 2px solid var(--accent);
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 16px rgba(88,166,255,0.28);
       will-change: transform; z-index: 5; pointer-events: none;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .hub.dragging { transition: none; }
     .hub-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
     .footer {
-      position: fixed; bottom: 10px; left: 0; right: 0;
-      text-align: center; font-size: 11px; color: var(--muted); pointer-events: none;
+      position: fixed; bottom: 6px; left: 0; right: 0;
+      text-align: center; font-size: 10.5px; color: var(--muted); pointer-events: none;
     }
 
     .modal-bg {
@@ -426,23 +477,31 @@
     <button class="btn-sticky primary" id="btnStartQuizFromRead">Start Swipe Quiz →</button>
   </div>
 
-  <!-- QUIZ / SWIPE MODE -->
+  <!-- QUIZ / READ+SWIPE MODE -->
   <div class="view no-scroll" id="viewQuiz">
     <div class="quiz-wrap">
-      <div class="prompt-card">
-        <button class="prompt-ban" id="quizBanBtn" title="Mark as outdated">⊘</button>
-        <button class="prompt-star" id="quizStarBtn" title="Bookmark question">☆</button>
-        <div class="prompt-label" id="hubLabel">Q 1 / 1</div>
+      <div class="prompt-card" id="promptCard">
+        <div class="prompt-head">
+          <div class="prompt-head-left">
+            <span class="prompt-label" id="hubLabel">Q 1 / 1</span>
+            <span class="prompt-score" id="hubSub">Score: 0 / 0</span>
+          </div>
+          <div class="prompt-head-right">
+            <button class="hint-toggle" id="btnHintToggle" title="Read with swipe (show green dot)">Hint: OFF</button>
+            <button class="prompt-ban" id="quizBanBtn" title="Mark as outdated">⊘</button>
+            <button class="prompt-star" id="quizStarBtn" title="Bookmark question">☆</button>
+          </div>
+        </div>
         <div class="prompt-text" id="hubText">Loading...</div>
-        <div class="prompt-sub" id="hubSub">Swipe anywhere toward answer</div>
+        <div class="opt-list" id="optList"></div>
       </div>
 
       <div class="arena">
         <div class="ring" id="ring">
-          <div class="node n" data-dir="0" id="node0"></div>
-          <div class="node e" data-dir="1" id="node1"></div>
-          <div class="node s" data-dir="2" id="node2"></div>
-          <div class="node w" data-dir="3" id="node3"></div>
+          <div class="node n" data-dir="0" id="node0">A</div>
+          <div class="node e" data-dir="1" id="node1">B</div>
+          <div class="node s" data-dir="2" id="node2">C</div>
+          <div class="node w" data-dir="3" id="node3">D</div>
 
           <div class="hub" id="hub">
             <div class="hub-dot"></div>
@@ -450,7 +509,7 @@
         </div>
       </div>
     </div>
-    <div class="footer">Swipe from anywhere on screen • Short release to cancel</div>
+    <div class="footer">Swipe anywhere: ↑ A • → B • ↓ C • ← D &nbsp;|&nbsp; Or tap an option</div>
   </div>
 
   <!-- IMPORT MODAL -->
@@ -500,6 +559,7 @@
     const STARRED_KEY = 'radial_wheel_starred_v1';
     const SCORES_KEY = 'radial_wheel_scores_v1';
     const OUTDATED_KEY = 'radial_wheel_outdated_v1';
+    const LETTERS = ['A', 'B', 'C', 'D'];
 
     const DEFAULT_LIB = {
       "Polity": {
@@ -574,6 +634,7 @@
     let isStarredDeck = false;
     let isMixedDeck = false;
     let isMissedDeck = false;
+    let hintMode = false;
     let deck = [];
     let qIndex = 0;
     let sessionCorrect = 0;
@@ -612,6 +673,8 @@
     const hubLabel = document.getElementById('hubLabel');
     const hubText = document.getElementById('hubText');
     const hubSub = document.getElementById('hubSub');
+    const optList = document.getElementById('optList');
+    const btnHintToggle = document.getElementById('btnHintToggle');
     const quizStarBtn = document.getElementById('quizStarBtn');
     const quizBanBtn = document.getElementById('quizBanBtn');
     const nodes = [0,1,2,3].map(i => document.getElementById('node' + i));
@@ -1007,6 +1070,25 @@
       showView('quiz');
     }
 
+    function syncHintVisuals() {
+      const showHint = (view === 'revise') || hintMode;
+      btnHintToggle.classList.toggle('on', hintMode);
+      btnHintToggle.textContent = hintMode ? 'Hint: ON' : 'Hint: OFF';
+      btnHintToggle.style.display = view === 'revise' ? 'none' : 'inline-block';
+
+      if (!currentShuffled) return;
+      nodes.forEach((n, i) => {
+        n.classList.toggle('revise-hint', showHint && i === currentShuffled.a && currentShuffled.o[i] !== undefined);
+      });
+      const optRows = optList.querySelectorAll('.opt-row');
+      optRows.forEach((row, i) => {
+        row.classList.toggle('hint-correct', showHint && i === currentShuffled.a);
+      });
+      hubSub.textContent = view === 'revise'
+        ? 'Green dot = answer'
+        : (hintMode ? 'Read + Swipe' : `Score: ${sessionCorrect}/${qIndex}`);
+    }
+
     function renderQuiz() {
       const list = view === 'revise' ? missed : deck;
       if (!list.length) {
@@ -1015,25 +1097,35 @@
       }
       currentShuffled = shuffleQuestion(list[qIndex % list.length]);
       statusText.textContent = view === 'revise' ? `Revise (${missed.length})` : (isStarredDeck ? 'Starred Quiz' : (isMixedDeck ? 'Mixed Quiz' : curTopic));
-      hubLabel.textContent = view === 'revise' ? 'WRONG QUESTION' : `Q ${qIndex + 1} / ${list.length}`;
+      hubLabel.textContent = view === 'revise' ? `WRONG Q • ${missed.length} LEFT` : `Q ${qIndex + 1} / ${list.length}`;
       hubText.textContent = currentShuffled.q;
-      hubSub.textContent = view === 'revise' ? 'Swipe anywhere toward the green dot' : `Score: ${sessionCorrect} / ${qIndex}`;
+
       const st = isStarred(currentShuffled.raw.q);
       quizStarBtn.classList.toggle('starred', st);
       quizStarBtn.textContent = st ? '★' : '☆';
 
+      // Build A/B/C/D rows inside the prompt card
+      optList.innerHTML = '';
+      currentShuffled.o.forEach((text, i) => {
+        const row = document.createElement('div');
+        row.className = 'opt-row';
+        row.dataset.dir = i;
+        row.innerHTML = `<span class="opt-key">${LETTERS[i]}.</span><span class="opt-txt">${escapeHtml(text)}</span>`;
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleAnswer(i);
+        });
+        optList.appendChild(row);
+      });
+
+      // Reset A/B/C/D wheel badges
       nodes.forEach((n, i) => {
         n.classList.remove('active', 'correct', 'wrong', 'empty', 'revise-hint');
-        if (currentShuffled.o[i] !== undefined) {
-          n.textContent = currentShuffled.o[i];
-          if (view === 'revise' && i === currentShuffled.a) {
-            n.classList.add('revise-hint');
-          }
-        } else {
-          n.textContent = '';
-          n.classList.add('empty');
-        }
+        n.textContent = LETTERS[i];
+        if (currentShuffled.o[i] === undefined) n.classList.add('empty');
       });
+
+      syncHintVisuals();
     }
 
     function render() {
@@ -1095,9 +1187,17 @@
       const list = view === 'revise' ? missed : deck;
       if (!currentShuffled || currentShuffled.o[dir] === undefined) return;
       locked = true;
+
       const isCorrect = dir === currentShuffled.a;
+      const optRows = optList.querySelectorAll('.opt-row');
+
       nodes[dir].classList.add(isCorrect ? 'correct' : 'wrong');
-      if (!isCorrect) nodes[currentShuffled.a].classList.add('correct');
+      if (optRows[dir]) optRows[dir].classList.add(isCorrect ? 'correct' : 'wrong');
+      if (!isCorrect) {
+        nodes[currentShuffled.a].classList.add('correct');
+        if (optRows[currentShuffled.a]) optRows[currentShuffled.a].classList.add('correct');
+      }
+
       ring.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
       vibrate(isCorrect ? 18 : [30, 40, 30]);
 
@@ -1106,80 +1206,124 @@
         else qIndex++;
       } else {
         if (isCorrect) sessionCorrect++;
-        else {
+        else if (!hintMode) {
           const exists = missed.some(m => m.q === currentShuffled.raw.q);
           if (!exists) missed.push(currentShuffled.raw);
         }
         qIndex++;
       }
 
+      const delay = hintMode ? 220 : (isCorrect ? 280 : 850);
       setTimeout(() => {
         ring.classList.remove('flash-correct', 'flash-wrong');
         locked = false;
 
         if (view === 'quiz' && qIndex >= sessionTotal) {
           const pct = Math.round((sessionCorrect / sessionTotal) * 100);
-          if (!isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
+          if (!hintMode && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
             scores[scoreKey(curSubject, curTopic)] = { correct: sessionCorrect, total: sessionTotal };
           }
           saveState();
-          alert(`Quiz complete! Score: ${sessionCorrect} / ${sessionTotal} (${pct}%)`);
+          alert(hintMode
+            ? `Read + Swipe complete! (${sessionTotal} questions reviewed)`
+            : `Quiz complete! Score: ${sessionCorrect} / ${sessionTotal} (${pct}%)`
+          );
           showView((isStarredDeck || isMixedDeck || isMissedDeck) ? 'home' : 'topics');
           return;
         }
         render();
-      }, isCorrect ? 300 : 850);
+      }, delay);
     }
 
-    // SWIPE FROM ANYWHERE on viewQuiz
-    let startX = 0, startY = 0, dragging = false, activeDir = -1;
-    const DEADZONE = 26;
+    // IMPROVED SWIPE-FROM-ANYWHERE (responsive deadzone, smooth snap-back, dual highlight)
+    let startX = 0, startY = 0, dragging = false, activeDir = -1, pointerMoved = false;
+    const DEADZONE = 20;
+
     function getDir(dx, dy) {
       if (Math.hypot(dx, dy) < DEADZONE) return -1;
       if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? 0 : 2;
       return dx > 0 ? 1 : 3;
     }
 
+    function setActiveHighlight(d) {
+      nodes.forEach(n => n.classList.remove('active'));
+      optList.querySelectorAll('.opt-row').forEach(r => r.classList.remove('active'));
+      if (d !== -1 && !nodes[d].classList.contains('empty')) {
+        nodes[d].classList.add('active');
+        const row = optList.querySelector(`.opt-row[data-dir="${d}"]`);
+        if (row) row.classList.add('active');
+      }
+    }
+
     viewQuiz.addEventListener('pointerdown', (e) => {
       if (locked) return;
       if (e.target.closest('button')) return;
       dragging = true;
+      pointerMoved = false;
       startX = e.clientX;
       startY = e.clientY;
       activeDir = -1;
+      hub.classList.add('dragging');
       viewQuiz.setPointerCapture(e.pointerId);
     });
+
     viewQuiz.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      hub.style.transform = `translate3d(${Math.max(-52, Math.min(52, dx * 0.8))}px, ${Math.max(-52, Math.min(52, dy * 0.8))}px, 0)`;
+      if (Math.hypot(dx, dy) > 8) pointerMoved = true;
+
+      const clampedX = Math.max(-44, Math.min(44, dx * 0.72));
+      const clampedY = Math.max(-44, Math.min(44, dy * 0.72));
+      hub.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
+
       const d = getDir(dx, dy);
       if (d !== activeDir) {
-        nodes.forEach(n => n.classList.remove('active'));
-        if (d !== -1 && !nodes[d].classList.contains('empty')) nodes[d].classList.add('active');
         activeDir = d;
+        setActiveHighlight(d);
       }
     });
+
     function endSwipe() {
       if (!dragging) return;
       dragging = false;
+      hub.classList.remove('dragging');
       hub.style.transform = '';
-      nodes.forEach(n => n.classList.remove('active'));
-      if (activeDir !== -1) handleAnswer(activeDir);
+      setActiveHighlight(-1);
+      if (pointerMoved && activeDir !== -1) {
+        handleAnswer(activeDir);
+      }
       activeDir = -1;
     }
+
     viewQuiz.addEventListener('pointerup', endSwipe);
     viewQuiz.addEventListener('pointercancel', endSwipe);
 
-    quizStarBtn.addEventListener('click', () => {
+    // Allow tapping A/B/C/D wheel badges directly
+    nodes.forEach((n, i) => {
+      n.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleAnswer(i);
+      });
+    });
+
+    // Hint (Read + Swipe) Toggle
+    btnHintToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hintMode = !hintMode;
+      syncHintVisuals();
+    });
+
+    quizStarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (!currentShuffled) return;
       const now = toggleStar(currentShuffled.raw);
       quizStarBtn.classList.toggle('starred', now);
       quizStarBtn.textContent = now ? '★' : '☆';
     });
 
-    quizBanBtn.addEventListener('click', () => {
+    quizBanBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (!currentShuffled) return;
       if (!confirm('Mark this question as outdated? It will be moved out of active quizzes.')) return;
       const raw = currentShuffled.raw;
@@ -1419,7 +1563,6 @@
         try {
           const parsed = JSON.parse(reader.result);
 
-          // 1. Full backup JSON
           const b = mergeBackup(parsed);
           if (b.ok) {
             modal.classList.remove('open');
@@ -1428,7 +1571,6 @@
             return;
           }
 
-          // 2. Single deck JSON file
           const sub = document.getElementById('inpSubject').value.trim() || parsed.subject;
           const topic = document.getElementById('inpTopic').value.trim() || parsed.topic;
           const qs = parsed.questions;
