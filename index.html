@@ -79,10 +79,15 @@
       cursor: pointer; display: none; padding: 2px 5px;
     }
 
+    .section-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 8px 2px 6px; gap: 8px;
+    }
     .section-label {
       font-size: 10.5px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.08em; color: var(--muted); margin: 10px 4px 6px;
     }
+    .section-header-row .section-label { margin: 0; }
     .section-label:first-child { margin-top: 2px; }
 
     .card-list { display: flex; flex-direction: column; gap: 7px; }
@@ -106,15 +111,16 @@
     }
     .score-badge.low { background: rgba(248,81,73,0.14); color: var(--red); border-color: rgba(248,81,73,0.35); }
     .score-badge.high { background: rgba(63,185,80,0.14); color: var(--green); border-color: rgba(63,185,80,0.35); }
-    .card-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .score-badge.resume { background: rgba(210,153,34,0.16); color: var(--warn); border-color: rgba(210,153,34,0.4); }
+    .card-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
     .btn-icon {
       background: transparent; border: 1px solid var(--border);
-      color: var(--muted); border-radius: 9px; width: 30px; height: 30px;
+      color: var(--muted); border-radius: 9px; width: 28px; height: 28px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 13px; cursor: pointer; flex-shrink: 0;
+      font-size: 12.5px; cursor: pointer; flex-shrink: 0;
     }
-    .btn-icon.move:active { border-color: var(--accent); color: var(--accent); }
+    .btn-icon.move:active, .btn-icon.edit:active { border-color: var(--accent); color: var(--accent); }
     .btn-icon.del:active { border-color: var(--red); color: var(--red); }
 
     .empty-state {
@@ -178,7 +184,7 @@
       background: rgba(88,166,255,0.16); border: 1.5px solid var(--accent); color: var(--accent);
     }
 
-    /* Quiz / Wheel View (Full Question + A/B/C/D Options + Clean Letter Wheel) */
+    /* Quiz / Wheel View */
     .quiz-wrap {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: space-between; width: 100%; height: 100%; gap: 6px;
@@ -193,10 +199,10 @@
     }
     .prompt-head {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 6px; margin-bottom: 6px;
+      gap: 4px; margin-bottom: 6px; flex-wrap: wrap;
     }
     .prompt-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .prompt-head-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .prompt-head-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
     .prompt-label {
       font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
       color: var(--accent); font-weight: 700; white-space: nowrap;
@@ -204,17 +210,21 @@
     .prompt-score {
       font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap;
     }
-    .hint-toggle {
+    .mini-ctrl {
       background: var(--bg); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 700;
+      border-radius: 999px; padding: 3px 7px; font-size: 10px; font-weight: 700;
       cursor: pointer; white-space: nowrap;
     }
-    .hint-toggle.on {
+    .mini-ctrl.on {
       color: var(--green); border-color: var(--green); background: rgba(63,185,80,0.14);
     }
+    .mini-ctrl.accent {
+      color: var(--accent); border-color: rgba(88,166,255,0.45);
+    }
+    .mini-ctrl:disabled { opacity: 0.35; cursor: default; }
     .prompt-ban, .prompt-star {
       background: transparent; border: none; color: var(--muted);
-      font-size: 17px; line-height: 1; cursor: pointer; padding: 2px 4px;
+      font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 3px;
     }
     .prompt-ban:active { color: var(--red); }
     .prompt-star.starred { color: #f2cc60; }
@@ -245,7 +255,6 @@
       border-color: rgba(63,185,80,0.55); background: rgba(63,185,80,0.1);
     }
     .opt-row.hint-correct .opt-key { color: var(--green); }
-    /* Brighter green glow when swiping toward the hinted correct answer */
     .opt-row.hint-correct.active {
       border-color: var(--green);
       background: rgba(63,185,80,0.34);
@@ -300,7 +309,6 @@
     .node.wrong { border-color: var(--red); background: rgba(248,81,73,0.28); color: #fff; }
     .node.empty { opacity: 0.2; pointer-events: none; }
 
-    /* Green dot hint for Read+Swipe / Wrong-Question Revision */
     .node.revise-hint::after {
       content: "";
       position: absolute;
@@ -314,7 +322,6 @@
       box-shadow: 0 0 6px rgba(63,185,80,0.85);
     }
 
-    /* Clean minimal center dot with smooth snap-back */
     .hub {
       width: 28px; height: 28px; border-radius: 50%;
       background: #161b22; border: 2px solid var(--accent);
@@ -344,13 +351,14 @@
     .modal h3 { margin: 0 0 8px; font-size: 15.5px; }
     .modal p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
     .field-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.05em; }
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="number"], textarea, select {
       width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
       font-size: 13px; user-select: text; -webkit-user-select: text; outline: none;
     }
-    select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus, textarea:focus { border-color: var(--accent); }
     textarea { height: 140px; font-family: monospace; font-size: 11.5px; resize: none; }
+    .range-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
     /* Mixed quiz checkboxes & count chips */
@@ -454,7 +462,10 @@
 
   <!-- TOPICS -->
   <div class="view" id="viewTopics">
-    <div class="section-label" id="topicsHeader">Books & Topics</div>
+    <div class="section-header-row">
+      <div class="section-label" id="topicsHeader">Books & Topics</div>
+      <button class="pill green" id="btnExportSubject" title="Export only this subject">⤓ Export Subject</button>
+    </div>
     <div class="card-list" id="topicList"></div>
     <div class="card-list" style="margin-top:8px;">
       <div class="list-card red-card" id="cardSubjectOutdated" style="display:none;">
@@ -495,7 +506,10 @@
             <span class="prompt-score" id="hubSub">Score: 0 / 0</span>
           </div>
           <div class="prompt-head-right">
-            <button class="hint-toggle" id="btnHintToggle" title="Read with swipe (show green dot)">Hint: OFF</button>
+            <button class="mini-ctrl" id="btnUndo" title="Undo / Previous question (Z / Backspace)" disabled>↩</button>
+            <button class="mini-ctrl" id="btnSpeedToggle" title="Auto-advance speed for Hint mode">0.2s</button>
+            <button class="mini-ctrl" id="btnSoundToggle" title="Toggle subtle tick sound">🔊</button>
+            <button class="mini-ctrl" id="btnHintToggle" title="Read with swipe (H)">Hint: OFF</button>
             <button class="prompt-ban" id="quizBanBtn" title="Mark as outdated">⊘</button>
             <button class="prompt-star" id="quizStarBtn" title="Bookmark question">☆</button>
           </div>
@@ -517,7 +531,7 @@
         </div>
       </div>
     </div>
-    <div class="footer">Swipe anywhere: ← A • ↑ B • → C • ↓ D &nbsp;|&nbsp; Or tap an option</div>
+    <div class="footer">Swipe/Keys: ← A • ↑ B • → C • ↓ D &nbsp;|&nbsp; H Hint • Z Undo</div>
   </div>
 
   <!-- IMPORT MODAL -->
@@ -540,11 +554,11 @@
     </div>
   </div>
 
-  <!-- MOVE / MERGE SUBJECT MODAL -->
+  <!-- MOVE / MERGE MODAL (Subjects OR Individual Topics) -->
   <div class="modal-bg" id="moveModal">
     <div class="modal">
-      <h3>Move / Merge Subject</h3>
-      <p>Move all books and questions from <strong id="moveSrcLabel"></strong> into:</p>
+      <h3 id="moveModalTitle">Move / Merge</h3>
+      <p>Move <strong id="moveSrcLabel"></strong> into:</p>
       <label class="field-label" for="moveTargetSelect">Target Subject</label>
       <select id="moveTargetSelect"></select>
       <div id="moveNewWrap" style="display:none;">
@@ -554,6 +568,36 @@
       <div class="modal-actions">
         <button class="pill" id="btnCloseMove">Cancel</button>
         <button class="pill accent" id="btnConfirmMove">Move / Merge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BATCH / RANGE QUIZ MODAL -->
+  <div class="modal-bg" id="rangeModal">
+    <div class="modal">
+      <h3 id="rangeModalTitle">Start Quiz</h3>
+      <p id="rangeModalSub">Choose how you want to practice this deck:</p>
+      <div id="rangeResumeWrap" style="display:none; margin-bottom:10px;">
+        <button class="pill warn" id="btnRangeResume" style="width:100%; padding:9px;">Resume from Q1</button>
+      </div>
+      <label class="field-label">Quick Batch</label>
+      <div class="count-chips" id="rangeQuickChips">
+        <button class="chip active" data-mode="all">All</button>
+        <button class="chip" data-mode="rand25">Random 25</button>
+        <button class="chip" data-mode="rand50">Random 50</button>
+        <button class="chip" data-mode="custom">Custom Range</button>
+      </div>
+      <div id="rangeCustomWrap" style="display:none; margin-top:8px;">
+        <label class="field-label">Question Number Range (1 to <span id="rangeMaxNum">1</span>)</label>
+        <div class="range-row">
+          <input type="number" id="rangeStart" min="1" value="1" />
+          <span style="color:var(--muted); font-size:12px;">to</span>
+          <input type="number" id="rangeEnd" min="1" value="50" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="pill" id="btnCloseRange">Cancel</button>
+        <button class="pill accent" id="btnLaunchRange">Start →</button>
       </div>
     </div>
   </div>
@@ -585,7 +629,14 @@
     const STARRED_KEY = 'radial_wheel_starred_v1';
     const SCORES_KEY = 'radial_wheel_scores_v1';
     const OUTDATED_KEY = 'radial_wheel_outdated_v1';
+    const PROGRESS_KEY = 'radial_wheel_progress_v1';
+    const PREFS_KEY = 'radial_wheel_prefs_v1';
     const LETTERS = ['A', 'B', 'C', 'D'];
+    const HINT_SPEEDS = [
+      { label: '0.2s', ms: 200 },
+      { label: '0.5s', ms: 500 },
+      { label: 'Inst', ms: 60 }
+    ];
 
     const DEFAULT_LIB = {
       "Polity": {
@@ -612,31 +663,7 @@
         "Solar System & Earth": [
           { q: "Coldest planet in the solar system?", o: ["Neptune", "Uranus", "Saturn", "Mars"], a: 0 },
           { q: "Which planet is known as the Evening Star?", o: ["Venus", "Mercury", "Mars", "Jupiter"], a: 0 },
-          { q: "Farthest planet from the Sun?", o: ["Neptune", "Saturn", "Uranus", "Jupiter"], a: 0 },
-          { q: "Planet with maximum number of satellites?", o: ["Saturn", "Jupiter", "Uranus", "Neptune"], a: 0 },
-          { q: "Fastest revolution in the solar system?", o: ["Mercury", "Venus", "Earth", "Mars"], a: 0 },
-          { q: "Hottest planet in the solar system?", o: ["Venus", "Mercury", "Mars", "Jupiter"], a: 0 },
-          { q: "Densest planet in the solar system?", o: ["Earth", "Venus", "Mercury", "Mars"], a: 0 },
-          { q: "Fastest rotation in the solar system?", o: ["Jupiter", "Saturn", "Earth", "Mars"], a: 0 },
-          { q: "Which planet is known as the Morning Star?", o: ["Venus", "Mars", "Mercury", "Jupiter"], a: 0 },
-          { q: "Nearest planet to Earth?", o: ["Venus", "Mars", "Mercury", "Jupiter"], a: 0 },
-          { q: "Nearest planet to the Sun?", o: ["Mercury", "Venus", "Earth", "Mars"], a: 0 },
-          { q: "Which planet is known as the Red Planet?", o: ["Mars", "Venus", "Mercury", "Jupiter"], a: 0 },
-          { q: "Slowest revolution in the solar system?", o: ["Neptune", "Uranus", "Saturn", "Venus"], a: 0 },
-          { q: "Slowest rotation in the solar system?", o: ["Venus", "Mercury", "Neptune", "Mars"], a: 0 },
-          { q: "Smallest planet in the solar system?", o: ["Mercury", "Mars", "Venus", "Neptune"], a: 0 },
-          { q: "Which is the smallest satellite?", o: ["Deimos", "Phobos", "Titan", "Moon"], a: 0 },
-          { q: "Which planet is called Earth's Twin?", o: ["Venus", "Mars", "Mercury", "Saturn"], a: 0 },
-          { q: "Satellite with an atmosphere like Earth?", o: ["Titan", "Deimos", "Europa", "Moon"], a: 0 },
-          { q: "A group of stars forming a recognised shape?", o: ["Constellation", "Galaxy", "Orbit", "Comet"], a: 0 },
-          { q: "Saptarishi Mandal is another name for?", o: ["Ursa Major", "Orion", "Milky Way", "Cassiopeia"], a: 0 },
-          { q: "Our solar system belongs to which galaxy?", o: ["Milky Way", "Andromeda", "Ursa Major", "Whirlpool"], a: 0 },
-          { q: "Asteroids are found in the gap between?", o: ["Mars & Jupiter", "Earth & Mars", "Jupiter & Saturn", "Venus & Earth"], a: 0 },
-          { q: "Mass of ice and dust with a long tail?", o: ["Comet", "Meteorite", "Asteroid", "Planet"], a: 0 },
-          { q: "Fragments of meteors falling on ground/oceans?", o: ["Meteorites", "Comets", "Asteroids", "Stars"], a: 0 },
-          { q: "Summer Solstice falls on which date?", o: ["21 June", "22 December", "23 September", "21 March"], a: 0 },
-          { q: "Winter Solstice falls on which date?", o: ["22 December", "21 June", "21 March", "23 September"], a: 0 },
-          { q: "Days and nights are equal on Equinox:", o: ["21 Mar & 23 Sep", "21 Jun & 22 Dec", "21 Mar & 21 Jun", "23 Sep & 22 Dec"], a: 0 }
+          { q: "Farthest planet from the Sun?", o: ["Neptune", "Saturn", "Uranus", "Jupiter"], a: 0 }
         ]
       }
     };
@@ -652,6 +679,8 @@
     let starred = JSON.parse(localStorage.getItem(STARRED_KEY) || '[]');
     let scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '{}');
     let outdated = JSON.parse(localStorage.getItem(OUTDATED_KEY) || '[]');
+    let progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
+    let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"sound":true,"speedIdx":0}');
 
     let view = 'home';
     let curSubject = null;
@@ -660,6 +689,7 @@
     let isStarredDeck = false;
     let isMixedDeck = false;
     let isMissedDeck = false;
+    let isFullTopicSession = false;
     let hintMode = false;
     let deck = [];
     let qIndex = 0;
@@ -667,8 +697,31 @@
     let sessionTotal = 0;
     let locked = false;
     let currentShuffled = null;
+    let lastHistory = [];
     let mixedCount = 20;
     let moveSrcSub = null;
+    let moveSrcTopic = null;
+    let rangeMode = 'all';
+
+    // Subtle Web Audio tick
+    let audioCtx = null;
+    function playTick(isCorrect) {
+      if (!prefs.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isCorrect ? 660 : 240, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      } catch (e) {}
+    }
 
     const viewHome = document.getElementById('viewHome');
     const viewTopics = document.getElementById('viewTopics');
@@ -701,6 +754,9 @@
     const hubText = document.getElementById('hubText');
     const hubSub = document.getElementById('hubSub');
     const optList = document.getElementById('optList');
+    const btnUndo = document.getElementById('btnUndo');
+    const btnSpeedToggle = document.getElementById('btnSpeedToggle');
+    const btnSoundToggle = document.getElementById('btnSoundToggle');
     const btnHintToggle = document.getElementById('btnHintToggle');
     const quizStarBtn = document.getElementById('quizStarBtn');
     const quizBanBtn = document.getElementById('quizBanBtn');
@@ -714,10 +770,21 @@
     const homeMainContent = document.getElementById('homeMainContent');
 
     const moveModal = document.getElementById('moveModal');
+    const moveModalTitle = document.getElementById('moveModalTitle');
     const moveSrcLabel = document.getElementById('moveSrcLabel');
     const moveTargetSelect = document.getElementById('moveTargetSelect');
     const moveNewWrap = document.getElementById('moveNewWrap');
     const moveNewInput = document.getElementById('moveNewInput');
+
+    const rangeModal = document.getElementById('rangeModal');
+    const rangeModalTitle = document.getElementById('rangeModalTitle');
+    const rangeModalSub = document.getElementById('rangeModalSub');
+    const rangeResumeWrap = document.getElementById('rangeResumeWrap');
+    const btnRangeResume = document.getElementById('btnRangeResume');
+    const rangeCustomWrap = document.getElementById('rangeCustomWrap');
+    const rangeMaxNum = document.getElementById('rangeMaxNum');
+    const rangeStart = document.getElementById('rangeStart');
+    const rangeEnd = document.getElementById('rangeEnd');
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
@@ -725,6 +792,15 @@
       localStorage.setItem(STARRED_KEY, JSON.stringify(starred));
       localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
       localStorage.setItem(OUTDATED_KEY, JSON.stringify(outdated));
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function syncAudioSpeedBtns() {
+      btnSoundToggle.textContent = prefs.sound ? '🔊' : '🔇';
+      btnSoundToggle.classList.toggle('accent', prefs.sound);
+      const sp = HINT_SPEEDS[prefs.speedIdx] || HINT_SPEEDS[0];
+      btnSpeedToggle.textContent = sp.label;
     }
 
     function isStarred(qText) {
@@ -763,13 +839,7 @@
       starred = starred.filter(item => item.q !== qText);
 
       if (!outdated.some(entry => entry.q === qText)) {
-        outdated.push({
-          q: rawItem.q,
-          o: rawItem.o,
-          a: rawItem.a,
-          sub: origin.sub,
-          topic: origin.topic
-        });
+        outdated.push({ q: rawItem.q, o: rawItem.o, a: rawItem.a, sub: origin.sub, topic: origin.topic });
       }
       saveState();
     }
@@ -790,10 +860,57 @@
       return `${sub}|||${topic}`;
     }
 
-    // Move / Merge modal with dropdown
-    function openMoveModal(srcSub) {
+    // Rename Subject
+    function renameSubject(oldName) {
+      const raw = prompt(`Rename subject "${oldName}" to:`, oldName);
+      if (!raw) return;
+      const newName = raw.trim();
+      if (!newName || newName === oldName) return;
+      if (library[newName]) {
+        alert(`"${newName}" already exists. Use the ⇄ Move/Merge button to combine them.`);
+        return;
+      }
+      library[newName] = library[oldName];
+      delete library[oldName];
+      for (const topic of Object.keys(library[newName] || {})) {
+        const oldSk = scoreKey(oldName, topic);
+        const newSk = scoreKey(newName, topic);
+        if (scores[oldSk]) { scores[newSk] = scores[oldSk]; delete scores[oldSk]; }
+        if (progress[oldSk]) { progress[newSk] = progress[oldSk]; delete progress[oldSk]; }
+      }
+      outdated.forEach(item => { if (item.sub === oldName) item.sub = newName; });
+      saveState();
+      renderHome();
+    }
+
+    // Rename Topic
+    function renameTopic(sub, oldTopic) {
+      const raw = prompt(`Rename topic "${oldTopic}" to:`, oldTopic);
+      if (!raw) return;
+      const newTopic = raw.trim();
+      if (!newTopic || newTopic === oldTopic) return;
+      if (library[sub][newTopic]) {
+        alert(`"${newTopic}" already exists in ${sub}.`);
+        return;
+      }
+      library[sub][newTopic] = library[sub][oldTopic];
+      delete library[sub][oldTopic];
+      const oldSk = scoreKey(sub, oldTopic);
+      const newSk = scoreKey(sub, newTopic);
+      if (scores[oldSk]) { scores[newSk] = scores[oldSk]; delete scores[oldSk]; }
+      if (progress[oldSk]) { progress[newSk] = progress[oldSk]; delete progress[oldSk]; }
+      outdated.forEach(item => { if (item.sub === sub && item.topic === oldTopic) item.topic = newTopic; });
+      saveState();
+      renderTopics();
+    }
+
+    // Move / Merge modal (for BOTH whole Subject and individual Topic)
+    function openMoveModal(srcSub, srcTopic = null) {
       moveSrcSub = srcSub;
-      moveSrcLabel.textContent = `"${srcSub}"`;
+      moveSrcTopic = srcTopic;
+      moveModalTitle.textContent = srcTopic ? 'Move Topic' : 'Move / Merge Subject';
+      moveSrcLabel.textContent = srcTopic ? `"${srcTopic}" (from ${srcSub})` : `"${srcSub}"`;
+
       const otherSubs = Object.keys(library).filter(s => s !== srcSub);
       moveTargetSelect.innerHTML = '';
 
@@ -825,9 +942,7 @@
       if (moveTargetSelect.value === '__NEW__') moveNewInput.focus();
     });
 
-    document.getElementById('btnCloseMove').addEventListener('click', () => {
-      moveModal.classList.remove('open');
-    });
+    document.getElementById('btnCloseMove').addEventListener('click', () => moveModal.classList.remove('open'));
 
     document.getElementById('btnConfirmMove').addEventListener('click', () => {
       if (!moveSrcSub || !library[moveSrcSub]) return;
@@ -835,46 +950,73 @@
         ? moveNewInput.value.trim()
         : moveTargetSelect.value;
 
-      if (!targetSub) {
-        alert('Please enter a subject name.');
-        return;
-      }
-      if (targetSub === moveSrcSub) {
-        alert('Target subject must be different.');
-        return;
-      }
+      if (!targetSub) return alert('Please enter a subject name.');
+      if (targetSub === moveSrcSub) return alert('Target subject must be different.');
 
       if (!library[targetSub]) library[targetSub] = {};
-      const srcTopics = library[moveSrcSub] || {};
       let added = 0, skipped = 0;
 
-      for (const [topic, qs] of Object.entries(srcTopics)) {
-        if (!library[targetSub][topic]) {
-          library[targetSub][topic] = [...qs];
+      if (moveSrcTopic) {
+        // Moving ONE topic
+        const qs = library[moveSrcSub][moveSrcTopic] || [];
+        if (!library[targetSub][moveSrcTopic]) {
+          library[targetSub][moveSrcTopic] = [...qs];
           added += qs.length;
         } else {
-          const res = addQuestionsDedup(library[targetSub][topic], qs);
-          added += res.added;
-          skipped += res.skipped;
+          const res = addQuestionsDedup(library[targetSub][moveSrcTopic], qs);
+          added += res.added; skipped += res.skipped;
         }
-        const oldSk = scoreKey(moveSrcSub, topic);
-        const newSk = scoreKey(targetSub, topic);
-        if (scores[oldSk]) {
-          if (!scores[newSk]) scores[newSk] = scores[oldSk];
-          delete scores[oldSk];
+        const oldSk = scoreKey(moveSrcSub, moveSrcTopic);
+        const newSk = scoreKey(targetSub, moveSrcTopic);
+        if (scores[oldSk]) { if (!scores[newSk]) scores[newSk] = scores[oldSk]; delete scores[oldSk]; }
+        if (progress[oldSk]) { if (!progress[newSk]) progress[newSk] = progress[oldSk]; delete progress[oldSk]; }
+        outdated.forEach(item => { if (item.sub === moveSrcSub && item.topic === moveSrcTopic) item.sub = targetSub; });
+        delete library[moveSrcSub][moveSrcTopic];
+        if (Object.keys(library[moveSrcSub]).length === 0) delete library[moveSrcSub];
+        moveModal.classList.remove('open');
+        saveState();
+        if (!library[curSubject]) showView('home');
+        else renderTopics();
+        alert(`Moved "${moveSrcTopic}" to "${targetSub}" (${added} Q(s) moved, ${skipped} duplicate(s) skipped).`);
+      } else {
+        // Moving/Merging WHOLE subject
+        const srcTopics = library[moveSrcSub] || {};
+        for (const [topic, qs] of Object.entries(srcTopics)) {
+          if (!library[targetSub][topic]) {
+            library[targetSub][topic] = [...qs];
+            added += qs.length;
+          } else {
+            const res = addQuestionsDedup(library[targetSub][topic], qs);
+            added += res.added; skipped += res.skipped;
+          }
+          const oldSk = scoreKey(moveSrcSub, topic);
+          const newSk = scoreKey(targetSub, topic);
+          if (scores[oldSk]) { if (!scores[newSk]) scores[newSk] = scores[oldSk]; delete scores[oldSk]; }
+          if (progress[oldSk]) { if (!progress[newSk]) progress[newSk] = progress[oldSk]; delete progress[oldSk]; }
         }
+        outdated.forEach(item => { if (item.sub === moveSrcSub) item.sub = targetSub; });
+        const oldName = moveSrcSub;
+        delete library[moveSrcSub];
+        moveModal.classList.remove('open');
+        saveState();
+        renderHome();
+        alert(`Moved "${oldName}" into "${targetSub}" (${added} Q(s) moved, ${skipped} duplicate(s) skipped).`);
       }
+    });
 
-      outdated.forEach(item => {
-        if (item.sub === moveSrcSub) item.sub = targetSub;
-      });
-
-      const oldName = moveSrcSub;
-      delete library[moveSrcSub];
-      moveModal.classList.remove('open');
-      saveState();
-      renderHome();
-      alert(`Moved "${oldName}" into "${targetSub}" (${added} Q(s) moved, ${skipped} duplicate(s) skipped).`);
+    // Export Single Subject
+    document.getElementById('btnExportSubject').addEventListener('click', () => {
+      if (!curSubject || !library[curSubject]) return;
+      const single = {
+        library: { [curSubject]: library[curSubject] },
+        outdated: outdated.filter(i => i.sub === curSubject)
+      };
+      const blob = new Blob([JSON.stringify(single, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const safe = curSubject.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.download = `radial-subject-${safe}-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
     });
 
     function showView(name) {
@@ -999,6 +1141,7 @@
               <div class="card-sub">${topicNames.length} book/topic(s) • ${totalQs} questions</div>
             </div>
             <div class="card-actions">
+              <button class="btn-icon edit" title="Rename subject">✎</button>
               <button class="btn-icon move" title="Move / merge subject">⇄</button>
               <button class="btn-icon del" title="Delete subject">🗑️</button>
             </div>
@@ -1007,9 +1150,13 @@
             curSubject = sub;
             showView('topics');
           });
+          card.querySelector('.edit').addEventListener('click', (e) => {
+            e.stopPropagation();
+            renameSubject(sub);
+          });
           card.querySelector('.move').addEventListener('click', (e) => {
             e.stopPropagation();
-            openMoveModal(sub);
+            openMoveModal(sub, null);
           });
           card.querySelector('.del').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1034,6 +1181,84 @@
       renderSearch();
     }
 
+    function openRangeModal(topic) {
+      curTopic = topic;
+      const qs = library[curSubject][topic] || [];
+      const total = qs.length;
+      if (!total) return;
+
+      rangeModalTitle.textContent = topic;
+      rangeModalSub.textContent = `${total} questions available. Choose a batch:`;
+      rangeMaxNum.textContent = total;
+      rangeStart.value = 1;
+      rangeEnd.value = Math.min(50, total);
+      rangeEnd.max = total;
+      rangeStart.max = total;
+
+      const prog = progress[scoreKey(curSubject, topic)];
+      if (prog && prog.qIndex > 0 && prog.qIndex < total) {
+        rangeResumeWrap.style.display = 'block';
+        btnRangeResume.textContent = `Resume where you left off (Q ${prog.qIndex + 1} / ${total})`;
+      } else {
+        rangeResumeWrap.style.display = 'none';
+      }
+
+      rangeMode = 'all';
+      document.querySelectorAll('#rangeQuickChips .chip').forEach(c => c.classList.toggle('active', c.dataset.mode === 'all'));
+      rangeCustomWrap.style.display = 'none';
+      rangeModal.classList.add('open');
+    }
+
+    document.querySelectorAll('#rangeQuickChips .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#rangeQuickChips .chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        rangeMode = ch.dataset.mode;
+        rangeCustomWrap.style.display = rangeMode === 'custom' ? 'block' : 'none';
+      });
+    });
+
+    btnRangeResume.addEventListener('click', () => {
+      const prog = progress[scoreKey(curSubject, curTopic)];
+      const qs = library[curSubject][curTopic] || [];
+      if (!prog || !qs.length) return;
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = true;
+      deck = [...qs];
+      qIndex = Math.min(prog.qIndex, qs.length - 1);
+      sessionCorrect = prog.correct || 0;
+      sessionTotal = deck.length;
+      lastHistory = [];
+      rangeModal.classList.remove('open');
+      showView('quiz');
+    });
+
+    document.getElementById('btnCloseRange').addEventListener('click', () => rangeModal.classList.remove('open'));
+
+    document.getElementById('btnLaunchRange').addEventListener('click', () => {
+      const qs = library[curSubject][curTopic] || [];
+      if (!qs.length) return;
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
+
+      if (rangeMode === 'all') {
+        deck = [...qs];
+        isFullTopicSession = true;
+      } else if (rangeMode === 'rand25') {
+        deck = shuffleArray(qs).slice(0, 25);
+        isFullTopicSession = false;
+      } else if (rangeMode === 'rand50') {
+        deck = shuffleArray(qs).slice(0, 50);
+        isFullTopicSession = false;
+      } else {
+        const s = Math.max(1, parseInt(rangeStart.value, 10) || 1);
+        const e = Math.min(qs.length, Math.max(s, parseInt(rangeEnd.value, 10) || qs.length));
+        deck = qs.slice(s - 1, e);
+        isFullTopicSession = false;
+      }
+
+      rangeModal.classList.remove('open');
+      startQuizSession();
+    });
+
     function renderTopics() {
       statusText.textContent = curSubject || 'Books';
       topicsHeader.textContent = `${curSubject} — Books & Topics`;
@@ -1045,48 +1270,62 @@
       } else {
         topics.forEach(topic => {
           const count = topicsObj[topic].length;
-          const sc = scores[scoreKey(curSubject, topic)];
-          let scoreHtml = '';
+          const sk = scoreKey(curSubject, topic);
+          const sc = scores[sk];
+          const prog = progress[sk];
+          let badgesHtml = '';
+          if (prog && prog.qIndex > 0 && prog.qIndex < count) {
+            badgesHtml += `<span class="score-badge resume">Resume Q${prog.qIndex + 1}</span>`;
+          }
           if (sc && sc.total > 0) {
             const pct = Math.round((sc.correct / sc.total) * 100);
             const cls = pct >= 75 ? 'high' : pct < 50 ? 'low' : '';
-            scoreHtml = `<span class="score-badge ${cls}">Score: ${sc.correct}/${sc.total} (${pct}%)</span>`;
+            badgesHtml += `<span class="score-badge ${cls}">Score: ${sc.correct}/${sc.total} (${pct}%)</span>`;
           }
           const card = document.createElement('div');
           card.className = 'list-card';
           card.innerHTML = `
             <div class="card-info">
               <div class="card-title">${escapeHtml(topic)}</div>
-              <div class="card-sub"><span>${count} questions</span>${scoreHtml}</div>
+              <div class="card-sub"><span>${count} Qs</span>${badgesHtml}</div>
             </div>
             <div class="card-actions">
               <button class="pill green btn-read">Read</button>
               <button class="pill accent btn-quiz">Quiz</button>
+              <button class="btn-icon edit" title="Rename topic">✎</button>
+              <button class="btn-icon move" title="Move topic to another subject">⇄</button>
               <button class="btn-icon del" title="Delete book/topic">🗑️</button>
             </div>
           `;
           card.querySelector('.btn-read').addEventListener('click', (e) => {
             e.stopPropagation();
-            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
+            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = true;
             deck = [...topicsObj[topic]];
             showView('read');
           });
           card.querySelector('.btn-quiz').addEventListener('click', (e) => {
             e.stopPropagation();
-            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
-            deck = [...topicsObj[topic]];
-            startQuizSession();
+            openRangeModal(topic);
           });
           card.querySelector('.card-info').addEventListener('click', () => {
-            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
+            curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = true;
             deck = [...topicsObj[topic]];
             showView('read');
+          });
+          card.querySelector('.edit').addEventListener('click', (e) => {
+            e.stopPropagation();
+            renameTopic(curSubject, topic);
+          });
+          card.querySelector('.move').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openMoveModal(curSubject, topic);
           });
           card.querySelector('.del').addEventListener('click', (e) => {
             e.stopPropagation();
             if (confirm(`Delete "${topic}" from ${curSubject}?`)) {
               delete library[curSubject][topic];
-              delete scores[scoreKey(curSubject, topic)];
+              delete scores[sk];
+              delete progress[sk];
               saveState();
               renderTopics();
             }
@@ -1194,6 +1433,7 @@
       qIndex = 0;
       sessionCorrect = 0;
       sessionTotal = deck.length;
+      lastHistory = [];
       showView('quiz');
     }
 
@@ -1202,6 +1442,8 @@
       btnHintToggle.classList.toggle('on', hintMode);
       btnHintToggle.textContent = hintMode ? 'Hint: ON' : 'Hint: OFF';
       btnHintToggle.style.display = view === 'revise' ? 'none' : 'inline-block';
+      btnUndo.disabled = lastHistory.length === 0;
+      syncAudioSpeedBtns();
 
       if (!currentShuffled) return;
       nodes.forEach((n, i) => {
@@ -1325,6 +1567,17 @@
 
       ring.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
       vibrate(isCorrect ? 18 : [30, 40, 30]);
+      playTick(isCorrect);
+
+      // Save undo snapshot (for standard quiz / hint mode)
+      if (view === 'quiz') {
+        lastHistory.push({
+          qIndex,
+          sessionCorrect,
+          addedMissedQ: (!isCorrect && !hintMode && !missed.some(m => m.q === currentShuffled.raw.q)) ? currentShuffled.raw.q : null
+        });
+        if (lastHistory.length > 25) lastHistory.shift();
+      }
 
       if (view === 'revise') {
         if (isCorrect) missed.splice(qIndex % list.length, 1);
@@ -1336,17 +1589,25 @@
           if (!exists) missed.push(currentShuffled.raw);
         }
         qIndex++;
+
+        // Auto-save resume progress for full topic sessions
+        if (isFullTopicSession && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
+          progress[scoreKey(curSubject, curTopic)] = { qIndex, correct: sessionCorrect };
+        }
       }
 
-      const delay = hintMode ? 220 : (isCorrect ? 280 : 850);
+      const sp = HINT_SPEEDS[prefs.speedIdx] || HINT_SPEEDS[0];
+      const delay = hintMode ? sp.ms : (isCorrect ? 260 : 800);
+
       setTimeout(() => {
         ring.classList.remove('flash-correct', 'flash-wrong');
         locked = false;
 
         if (view === 'quiz' && qIndex >= sessionTotal) {
           const pct = Math.round((sessionCorrect / sessionTotal) * 100);
-          if (!hintMode && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
+          if (!hintMode && isFullTopicSession && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
             scores[scoreKey(curSubject, curTopic)] = { correct: sessionCorrect, total: sessionTotal };
+            delete progress[scoreKey(curSubject, curTopic)];
           }
           saveState();
           alert(hintMode
@@ -1359,6 +1620,47 @@
         render();
       }, delay);
     }
+
+    function handleUndo() {
+      if (locked || view !== 'quiz' || !lastHistory.length) return;
+      const snap = lastHistory.pop();
+      qIndex = snap.qIndex;
+      sessionCorrect = snap.sessionCorrect;
+      if (snap.addedMissedQ) {
+        missed = missed.filter(m => m.q !== snap.addedMissedQ);
+      }
+      if (isFullTopicSession && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
+        progress[scoreKey(curSubject, curTopic)] = { qIndex, correct: sessionCorrect };
+      }
+      render();
+    }
+
+    btnUndo.addEventListener('click', (e) => { e.stopPropagation(); handleUndo(); });
+    btnSpeedToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prefs.speedIdx = (prefs.speedIdx + 1) % HINT_SPEEDS.length;
+      saveState();
+      syncAudioSpeedBtns();
+    });
+    btnSoundToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prefs.sound = !prefs.sound;
+      saveState();
+      syncAudioSpeedBtns();
+    });
+
+    // PC Keyboard Shortcuts (Arrows / A,B,C,D / H Hint / Z or Backspace Undo)
+    window.addEventListener('keydown', (e) => {
+      if (view !== 'quiz' && view !== 'revise') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'a') { e.preventDefault(); handleAnswer(0); }
+      else if (k === 'arrowup' || k === 'b') { e.preventDefault(); handleAnswer(1); }
+      else if (k === 'arrowright' || k === 'c') { e.preventDefault(); handleAnswer(2); }
+      else if (k === 'arrowdown' || k === 'd') { e.preventDefault(); handleAnswer(3); }
+      else if (k === 'h' && view === 'quiz') { e.preventDefault(); hintMode = !hintMode; syncHintVisuals(); }
+      else if (k === 'z' || k === 'backspace') { e.preventDefault(); handleUndo(); }
+    });
 
     // SWIPE-FROM-ANYWHERE (Left = A, Up = B, Right = C, Down = D)
     let startX = 0, startY = 0, dragging = false, activeDir = -1, pointerMoved = false;
@@ -1415,9 +1717,7 @@
       hub.classList.remove('dragging');
       hub.style.transform = '';
       setActiveHighlight(-1);
-      if (pointerMoved && activeDir !== -1) {
-        handleAnswer(activeDir);
-      }
+      if (pointerMoved && activeDir !== -1) handleAnswer(activeDir);
       activeDir = -1;
     }
 
@@ -1466,13 +1766,9 @@
     searchClear.addEventListener('click', () => { searchInput.value = ''; renderSearch(); });
 
     btnBack.addEventListener('click', () => {
-      if (view === 'outdated') {
-        showView(outdatedFilterSub ? 'topics' : 'home');
-      } else if (isStarredDeck || isMixedDeck || isMissedDeck || view === 'topics' || view === 'revise') {
-        showView('home');
-      } else {
-        showView('topics');
-      }
+      if (view === 'outdated') showView(outdatedFilterSub ? 'topics' : 'home');
+      else if (isStarredDeck || isMixedDeck || isMissedDeck || view === 'topics' || view === 'revise') showView('home');
+      else showView('topics');
     });
 
     btnToggleAns.addEventListener('click', () => {
@@ -1514,20 +1810,20 @@
     document.getElementById('btnReadMissed').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!missed.length) return alert('No wrong questions waiting right now.');
-      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true;
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true; isFullTopicSession = false;
       deck = [...missed];
       showView('read');
     });
     document.getElementById('btnQuizMissed').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!missed.length) return alert('No wrong questions waiting right now.');
-      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true;
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true; isFullTopicSession = false;
       qIndex = 0;
       showView('revise');
     });
     document.getElementById('cardRevise').querySelector('.card-info').addEventListener('click', () => {
       if (!missed.length) return;
-      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true;
+      isStarredDeck = false; isMixedDeck = false; isMissedDeck = true; isFullTopicSession = false;
       deck = [...missed];
       showView('read');
     });
@@ -1542,18 +1838,21 @@
     document.getElementById('btnReadStarred').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!starred.length) return alert('No starred questions yet. Tap ☆ on any question to bookmark it.');
-      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; deck = [...starred];
+      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = false;
+      deck = [...starred];
       showView('read');
     });
     document.getElementById('btnQuizStarred').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!starred.length) return alert('No starred questions yet. Tap ☆ on any question to bookmark it.');
-      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; deck = shuffleArray(starred);
+      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = false;
+      deck = shuffleArray(starred);
       startQuizSession();
     });
     document.getElementById('cardStarred').querySelector('.card-info').addEventListener('click', () => {
       if (!starred.length) return;
-      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; deck = [...starred];
+      isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = false;
+      deck = [...starred];
       showView('read');
     });
 
@@ -1593,7 +1892,7 @@
       });
       if (!pool.length) return alert('No questions found in the selected subjects.');
       deck = shuffleArray(pool).slice(0, mixedCount);
-      isStarredDeck = false; isMixedDeck = true; isMissedDeck = false;
+      isStarredDeck = false; isMixedDeck = true; isMissedDeck = false; isFullTopicSession = false;
       mixedModal.classList.remove('open');
       startQuizSession();
     });
@@ -1627,6 +1926,9 @@
         if (Array.isArray(parsed.outdated)) addQuestionsDedup(outdated, parsed.outdated);
         if (parsed.scores && typeof parsed.scores === 'object') {
           scores = { ...scores, ...parsed.scores };
+        }
+        if (parsed.progress && typeof parsed.progress === 'object') {
+          progress = { ...progress, ...parsed.progress };
         }
         saveState();
         return { ok: true, added, skipped };
@@ -1718,7 +2020,7 @@
     });
 
     document.getElementById('btnBackup').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ library, missed, starred, scores, outdated }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ library, missed, starred, scores, outdated, progress }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `radial-study-backup-${new Date().toISOString().slice(0,10)}.json`;
