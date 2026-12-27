@@ -498,10 +498,10 @@
 
       <div class="arena">
         <div class="ring" id="ring">
-          <div class="node n" data-dir="0" id="node0">A</div>
-          <div class="node e" data-dir="1" id="node1">B</div>
-          <div class="node s" data-dir="2" id="node2">C</div>
-          <div class="node w" data-dir="3" id="node3">D</div>
+          <div class="node w" data-dir="0" id="node0">A</div>
+          <div class="node n" data-dir="1" id="node1">B</div>
+          <div class="node e" data-dir="2" id="node2">C</div>
+          <div class="node s" data-dir="3" id="node3">D</div>
 
           <div class="hub" id="hub">
             <div class="hub-dot"></div>
@@ -509,7 +509,7 @@
         </div>
       </div>
     </div>
-    <div class="footer">Swipe anywhere: ↑ A • → B • ↓ C • ← D &nbsp;|&nbsp; Or tap an option</div>
+    <div class="footer">Swipe anywhere: ← A • ↑ B • → C • ↓ D &nbsp;|&nbsp; Or tap an option</div>
   </div>
 
   <!-- IMPORT MODAL -->
@@ -1235,14 +1235,14 @@
       }, delay);
     }
 
-    // IMPROVED SWIPE-FROM-ANYWHERE (responsive deadzone, smooth snap-back, dual highlight)
+    // IMPROVED SWIPE-FROM-ANYWHERE (Left = A, Up = B, Right = C, Down = D)
     let startX = 0, startY = 0, dragging = false, activeDir = -1, pointerMoved = false;
     const DEADZONE = 20;
 
     function getDir(dx, dy) {
       if (Math.hypot(dx, dy) < DEADZONE) return -1;
-      if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? 0 : 2;
-      return dx > 0 ? 1 : 3;
+      if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? 1 : 3; // Up = B (1), Down = D (3)
+      return dx < 0 ? 0 : 2; // Left = A (0), Right = C (2)
     }
 
     function setActiveHighlight(d) {
