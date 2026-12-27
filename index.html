@@ -101,6 +101,7 @@
     .list-card.warn-card { border-color: rgba(210,153,34,0.55); background: rgba(210,153,34,0.08); }
     .list-card.star-card { border-color: rgba(240,200,70,0.5); background: rgba(210,153,34,0.06); }
     .list-card.red-card { border-color: rgba(248,81,73,0.45); background: rgba(248,81,73,0.06); }
+    .list-card.green-card { border-color: rgba(63,185,80,0.45); background: rgba(63,185,80,0.07); }
     .list-card.accent-card { border-color: rgba(88,166,255,0.5); background: rgba(88,166,255,0.08); }
     .card-info { flex: 1; min-width: 0; }
     .card-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -127,6 +128,43 @@
       text-align: center; padding: 20px 14px; color: var(--muted);
       font-size: 12px; border: 1px dashed var(--border); border-radius: 12px;
     }
+
+    /* BASIC GK COLLAPSIBLE FACT CARDS */
+    .gk-tabs {
+      display: flex; gap: 6px; margin-bottom: 10px;
+    }
+    .gk-tab {
+      flex: 1; padding: 8px 10px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .gk-tab.active {
+      border-color: var(--green); color: var(--green);
+      background: rgba(63,185,80,0.12);
+    }
+    .fact-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; overflow: hidden;
+    }
+    .fact-head {
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text);
+    }
+    .fact-head:active { background: var(--surface-2); }
+    .fact-chev { font-size: 11px; color: var(--muted); transition: transform 0.15s ease; }
+    .fact-card.open .fact-chev { transform: rotate(90deg); color: var(--green); }
+    .fact-body {
+      display: none; padding: 0 12px 10px; border-top: 1px solid rgba(48,54,61,0.7);
+    }
+    .fact-card.open .fact-body { display: block; }
+    .fact-row {
+      display: flex; flex-direction: column; gap: 1px;
+      padding: 6px 0; border-bottom: 1px dashed rgba(48,54,61,0.55);
+      font-size: 12px; line-height: 1.35;
+    }
+    .fact-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .fact-k { font-size: 10.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+    .fact-v { color: var(--text); font-weight: 500; user-select: text; -webkit-user-select: text; }
 
     /* COMPACT READ MODE, OUTDATED LIST & SEARCH RESULTS */
     #readList, #searchResults, #outdatedList { gap: 4px; }
@@ -443,6 +481,13 @@
           </div>
           <span class="pill red">View</span>
         </div>
+        <div class="list-card green-card" id="cardBasicGK">
+          <div class="card-info">
+            <div class="card-title">📘 Basic GK (Odisha & India)</div>
+            <div class="card-sub">Quick reference fact cards for interviews & everyday talks</div>
+          </div>
+          <span class="pill green">Open</span>
+        </div>
       </div>
 
       <div class="section-label">Subjects</div>
@@ -458,6 +503,15 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- BASIC GK VIEW (Collapsible Fact Cards) -->
+  <div class="view" id="viewBasicGK">
+    <div class="gk-tabs">
+      <button class="gk-tab active" id="tabGKOdisha">Odisha</button>
+      <button class="gk-tab" id="tabGKIndia">India</button>
+    </div>
+    <div class="card-list" id="gkCardList"></div>
   </div>
 
   <!-- TOPICS -->
@@ -554,7 +608,7 @@
     </div>
   </div>
 
-  <!-- MOVE / MERGE MODAL (Subjects OR Individual Topics) -->
+  <!-- MOVE / MERGE MODAL -->
   <div class="modal-bg" id="moveModal">
     <div class="modal">
       <h3 id="moveModalTitle">Move / Merge</h3>
@@ -638,6 +692,116 @@
       { label: 'Inst', ms: 60 }
     ];
 
+    // Basic GK Fact Cards (Strictly facts, no talking points)
+    const BASIC_GK = {
+      odisha: [
+        {
+          title: "Leaders & Judiciary",
+          items: [
+            ["Governor", "Braj Mohan Ram"],
+            ["Chief Minister", "Mohan Charan Majhi"],
+            ["Deputy Chief Ministers", "Kanak Vardhan Singh Deo & Pravati Parida"],
+            ["Orissa High Court", "Justice Bibhu Prasad Routray (Acting Chief Justice)"],
+            ["Key Portfolios", "Home & Finance: CM Mohan Charan Majhi • Agriculture: K.V. Singh Deo • Women & Child Dev.: Pravati Parida"]
+          ]
+        },
+        {
+          title: "State Identity & Symbols",
+          items: [
+            ["Formation Day", "1 April 1936 (Utkal Divas — first linguistic state)"],
+            ["Capital", "Bhubaneswar (Temple City)"],
+            ["State Anthem", "Bande Utkala Janani"],
+            ["Symbols", "Animal: Sambar • Bird: Indian Roller (Bhadabhadalia) • Flower: Ashoka • Tree: Peepal (Sacred Fig) • Fish: Mahanadi Mahseer"],
+            ["Seats & Districts", "30 Districts • 21 Lok Sabha • 10 Rajya Sabha • 147 Assembly seats"]
+          ]
+        },
+        {
+          title: "Nature, Parks & Geography",
+          items: [
+            ["National Parks (2)", "Similipal (Mayurbhanj — tigers/elephants) • Bhitarkanika (Kendrapara — mangroves & saltwater crocodiles)"],
+            ["Key Sanctuaries & Lakes", "Chilika Lake (Asia's largest brackish lagoon) • Gahirmatha Marine Sanctuary (Olive Ridley turtles) • Satkosia Gorge • Debrigarh"],
+            ["Major Rivers & Dams", "Mahanadi (Hirakud Dam) • Brahmani • Baitarani • Subarnarekha • Indravati"],
+            ["Highest Peak", "Deomali (Koraput)"]
+          ]
+        },
+        {
+          title: "Industry, Mines & Ports",
+          items: [
+            ["Steel & Aluminium", "Rourkela Steel Plant (SAIL) • Tata Steel Kalinganagar • NALCO (Angul & Damanjodi) • Hindalco (Hirakud)"],
+            ["Power & Ports", "NTPC Talcher • Paradip Port (Major) • Dhamra Port"],
+            ["Key Minerals", "Iron Ore: Keonjhar, Sundargarh, Mayurbhanj • Bauxite: Panchpatmali (Koraput) • Chromite: Sukinda Valley • Coal: Talcher, Ib Valley"]
+          ]
+        },
+        {
+          title: "Culture, Food & Festivals",
+          items: [
+            ["Classical Dance & Art", "Odissi • Pattachitra • Sambalpuri Handloom • Silver Filigree (Tarakasi, Cuttack)"],
+            ["Major Festivals", "Rath Yatra • Raja • Nuakhai • Boita Bandana • Konark Dance Festival"],
+            ["Iconic & GI Foods", "Odisha Rasagola • Chhena Poda • Dalma • Pakhala"]
+          ]
+        },
+        {
+          title: "Top Tourist & Heritage Places",
+          items: [
+            ["Temples & Heritage", "Puri Jagannath Temple • Konark Sun Temple (UNESCO) • Lingaraj Temple • Dhauli Shanti Stupa • Udayagiri & Khandagiri Caves"],
+            ["Nature & Wildlife", "Chilika Lake • Similipal • Bhitarkanika • Satkosia Gorge • Daringbadi"]
+          ]
+        }
+      ],
+      india: [
+        {
+          title: "India at a Glance",
+          items: [
+            ["States & UTs", "28 States • 8 Union Territories (Delhi, Puducherry & J&K have legislatures)"],
+            ["Recent Capital Rename", "Port Blair → Sri Vijaya Puram (Andaman & Nicobar Islands, 2024)"],
+            ["Extremes (Area / Pop.)", "Largest: Rajasthan • Smallest: Goa • Most Populated: UP • Least Populated: Sikkim"],
+            ["Parliament Seats", "Lok Sabha: 543 elected • Rajya Sabha: up to 250 (238 elected + 12 nominated)"]
+          ]
+        },
+        {
+          title: "National Symbols & Key Dates",
+          items: [
+            ["Anthem & Song", "Jana Gana Mana (Anthem) • Vande Mataram (Song)"],
+            ["National Symbols", "Animal: Royal Bengal Tiger • Bird: Indian Peacock • Flower: Lotus • Tree: Banyan • Aquatic: Gangetic Dolphin • Fruit: Mango"],
+            ["Key National Dates", "Republic Day: 26 Jan • Independence Day: 15 Aug • Gandhi Jayanti: 2 Oct • Constitution Day: 26 Nov"]
+          ]
+        },
+        {
+          title: "Who's Who (Top Leadership)",
+          items: [
+            ["President", "Droupadi Murmu"],
+            ["Vice President", "C. P. Radhakrishnan"],
+            ["Prime Minister", "Narendra Modi"],
+            ["Chief Justice of India", "Justice Surya Kant"]
+          ]
+        },
+        {
+          title: "Geography, Parks & Heritage",
+          items: [
+            ["UNESCO Sites", "45 World Heritage Sites (incl. Ancient Buddhist Site of Sarnath, added July 2026)"],
+            ["Famous National Parks", "Jim Corbett (Uttarakhand, 1st) • Kaziranga (Assam, 1-horned rhino) • Gir (Gujarat, Asiatic lion) • Sundarbans (WB) • Kanha & Bandhavgarh (MP)"],
+            ["Major Rivers", "Ganga • Yamuna • Brahmaputra • Godavari (Dakshin Ganga) • Krishna • Narmada • Indus"],
+            ["Physical Extremes", "Highest Peak in India: Kanchenjunga • Largest Desert: Thar • Highest Glacier: Siachen • Wettest Place: Mawsynram"]
+          ]
+        },
+        {
+          title: "Institutions, Space & Borders",
+          items: [
+            ["Key Bodies", "ISRO (Bengaluru) • DRDO • RBI • Election Commission of India"],
+            ["Space Milestones", "Chandrayaan-3 • Aditya-L1 • Gaganyaan programme"],
+            ["Land Neighbors (7)", "Bangladesh (longest) • China • Pakistan • Nepal • Myanmar • Bhutan • Afghanistan (shortest)"]
+          ]
+        },
+        {
+          title: "Culture & Languages",
+          items: [
+            ["Classical Dances (8)", "Bharatanatyam • Kathak • Kathakali • Kuchipudi • Odissi • Manipuri • Mohiniyattam • Sattriya"],
+            ["Languages", "22 Scheduled Languages (Eighth Schedule) • Classical Languages incl. Tamil, Sanskrit, Telugu, Kannada, Malayalam, Odia"]
+          ]
+        }
+      ]
+    };
+
     const DEFAULT_LIB = {
       "Polity": {
         "Fundamental Duties": [
@@ -683,6 +847,7 @@
     let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"sound":true,"speedIdx":0}');
 
     let view = 'home';
+    let activeGKTab = 'odisha';
     let curSubject = null;
     let curTopic = null;
     let outdatedFilterSub = null;
@@ -724,6 +889,10 @@
     }
 
     const viewHome = document.getElementById('viewHome');
+    const viewBasicGK = document.getElementById('viewBasicGK');
+    const gkCardList = document.getElementById('gkCardList');
+    const tabGKOdisha = document.getElementById('tabGKOdisha');
+    const tabGKIndia = document.getElementById('tabGKIndia');
     const viewTopics = document.getElementById('viewTopics');
     const viewOutdated = document.getElementById('viewOutdated');
     const viewRead = document.getElementById('viewRead');
@@ -818,9 +987,7 @@
     function findQuestionOrigin(qText) {
       for (const [sub, topics] of Object.entries(library)) {
         for (const [topic, qs] of Object.entries(topics || {})) {
-          if (qs.some(item => item.q === qText)) {
-            return { sub, topic };
-          }
+          if (qs.some(item => item.q === qText)) return { sub, topic };
         }
       }
       return { sub: curSubject || 'General', topic: curTopic || 'General' };
@@ -856,9 +1023,42 @@
       saveState();
     }
 
-    function scoreKey(sub, topic) {
-      return `${sub}|||${topic}`;
+    function scoreKey(sub, topic) { return `${sub}|||${topic}`; }
+
+    // Render Basic GK collapsible cards
+    function renderBasicGK() {
+      statusText.textContent = 'Basic GK';
+      tabGKOdisha.classList.toggle('active', activeGKTab === 'odisha');
+      tabGKIndia.classList.toggle('active', activeGKTab === 'india');
+      gkCardList.innerHTML = '';
+
+      const sections = BASIC_GK[activeGKTab] || [];
+      sections.forEach((sec, idx) => {
+        const card = document.createElement('div');
+        card.className = 'fact-card' + (idx === 0 ? ' open' : '');
+        const rowsHtml = sec.items.map(([k, v]) => `
+          <div class="fact-row">
+            <span class="fact-k">${escapeHtml(k)}</span>
+            <span class="fact-v">${escapeHtml(v)}</span>
+          </div>
+        `).join('');
+        card.innerHTML = `
+          <div class="fact-head">
+            <span>${escapeHtml(sec.title)}</span>
+            <span class="fact-chev">▶</span>
+          </div>
+          <div class="fact-body">${rowsHtml}</div>
+        `;
+        card.querySelector('.fact-head').addEventListener('click', () => {
+          card.classList.toggle('open');
+        });
+        gkCardList.appendChild(card);
+      });
     }
+
+    tabGKOdisha.addEventListener('click', () => { activeGKTab = 'odisha'; renderBasicGK(); });
+    tabGKIndia.addEventListener('click', () => { activeGKTab = 'india'; renderBasicGK(); });
+    document.getElementById('cardBasicGK').addEventListener('click', () => showView('basicgk'));
 
     // Rename Subject
     function renameSubject(oldName) {
@@ -904,7 +1104,7 @@
       renderTopics();
     }
 
-    // Move / Merge modal (for BOTH whole Subject and individual Topic)
+    // Move / Merge modal
     function openMoveModal(srcSub, srcTopic = null) {
       moveSrcSub = srcSub;
       moveSrcTopic = srcTopic;
@@ -957,7 +1157,6 @@
       let added = 0, skipped = 0;
 
       if (moveSrcTopic) {
-        // Moving ONE topic
         const qs = library[moveSrcSub][moveSrcTopic] || [];
         if (!library[targetSub][moveSrcTopic]) {
           library[targetSub][moveSrcTopic] = [...qs];
@@ -979,7 +1178,6 @@
         else renderTopics();
         alert(`Moved "${moveSrcTopic}" to "${targetSub}" (${added} Q(s) moved, ${skipped} duplicate(s) skipped).`);
       } else {
-        // Moving/Merging WHOLE subject
         const srcTopics = library[moveSrcSub] || {};
         for (const [topic, qs] of Object.entries(srcTopics)) {
           if (!library[targetSub][topic]) {
@@ -1022,6 +1220,7 @@
     function showView(name) {
       view = name;
       viewHome.classList.toggle('active', name === 'home');
+      viewBasicGK.classList.toggle('active', name === 'basicgk');
       viewTopics.classList.toggle('active', name === 'topics');
       viewOutdated.classList.toggle('active', name === 'outdated');
       viewRead.classList.toggle('active', name === 'read');
@@ -1146,24 +1345,13 @@
               <button class="btn-icon del" title="Delete subject">🗑️</button>
             </div>
           `;
-          card.querySelector('.card-info').addEventListener('click', () => {
-            curSubject = sub;
-            showView('topics');
-          });
-          card.querySelector('.edit').addEventListener('click', (e) => {
-            e.stopPropagation();
-            renameSubject(sub);
-          });
-          card.querySelector('.move').addEventListener('click', (e) => {
-            e.stopPropagation();
-            openMoveModal(sub, null);
-          });
+          card.querySelector('.card-info').addEventListener('click', () => { curSubject = sub; showView('topics'); });
+          card.querySelector('.edit').addEventListener('click', (e) => { e.stopPropagation(); renameSubject(sub); });
+          card.querySelector('.move').addEventListener('click', (e) => { e.stopPropagation(); openMoveModal(sub, null); });
           card.querySelector('.del').addEventListener('click', (e) => {
             e.stopPropagation();
             if (confirm(`Delete subject "${sub}" and all its books/questions?`)) {
-              delete library[sub];
-              saveState();
-              renderHome();
+              delete library[sub]; saveState(); renderHome();
             }
           });
           subjectList.appendChild(card);
@@ -1240,19 +1428,15 @@
       isStarredDeck = false; isMixedDeck = false; isMissedDeck = false;
 
       if (rangeMode === 'all') {
-        deck = [...qs];
-        isFullTopicSession = true;
+        deck = [...qs]; isFullTopicSession = true;
       } else if (rangeMode === 'rand25') {
-        deck = shuffleArray(qs).slice(0, 25);
-        isFullTopicSession = false;
+        deck = shuffleArray(qs).slice(0, 25); isFullTopicSession = false;
       } else if (rangeMode === 'rand50') {
-        deck = shuffleArray(qs).slice(0, 50);
-        isFullTopicSession = false;
+        deck = shuffleArray(qs).slice(0, 50); isFullTopicSession = false;
       } else {
         const s = Math.max(1, parseInt(rangeStart.value, 10) || 1);
         const e = Math.min(qs.length, Math.max(s, parseInt(rangeEnd.value, 10) || qs.length));
-        deck = qs.slice(s - 1, e);
-        isFullTopicSession = false;
+        deck = qs.slice(s - 1, e); isFullTopicSession = false;
       }
 
       rangeModal.classList.remove('open');
@@ -1300,34 +1484,26 @@
           card.querySelector('.btn-read').addEventListener('click', (e) => {
             e.stopPropagation();
             curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = true;
-            deck = [...topicsObj[topic]];
-            showView('read');
+            deck = [...topicsObj[topic]]; showView('read');
           });
           card.querySelector('.btn-quiz').addEventListener('click', (e) => {
-            e.stopPropagation();
-            openRangeModal(topic);
+            e.stopPropagation(); openRangeModal(topic);
           });
           card.querySelector('.card-info').addEventListener('click', () => {
             curTopic = topic; isStarredDeck = false; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = true;
-            deck = [...topicsObj[topic]];
-            showView('read');
+            deck = [...topicsObj[topic]]; showView('read');
           });
           card.querySelector('.edit').addEventListener('click', (e) => {
-            e.stopPropagation();
-            renameTopic(curSubject, topic);
+            e.stopPropagation(); renameTopic(curSubject, topic);
           });
           card.querySelector('.move').addEventListener('click', (e) => {
-            e.stopPropagation();
-            openMoveModal(curSubject, topic);
+            e.stopPropagation(); openMoveModal(curSubject, topic);
           });
           card.querySelector('.del').addEventListener('click', (e) => {
             e.stopPropagation();
             if (confirm(`Delete "${topic}" from ${curSubject}?`)) {
-              delete library[curSubject][topic];
-              delete scores[sk];
-              delete progress[sk];
-              saveState();
-              renderTopics();
+              delete library[curSubject][topic]; delete scores[sk]; delete progress[sk];
+              saveState(); renderTopics();
             }
           });
           topicList.appendChild(card);
@@ -1345,9 +1521,7 @@
     }
 
     function renderOutdated() {
-      const items = outdatedFilterSub
-        ? outdated.filter(item => item.sub === outdatedFilterSub)
-        : outdated;
+      const items = outdatedFilterSub ? outdated.filter(item => item.sub === outdatedFilterSub) : outdated;
       statusText.textContent = outdatedFilterSub ? `Outdated (${outdatedFilterSub})` : 'Outdated';
       outdatedHeader.textContent = outdatedFilterSub
         ? `⊘ Outdated — ${outdatedFilterSub} (${items.length})`
@@ -1372,10 +1546,7 @@
           <div class="read-ans">✓ ${escapeHtml(ansText)}</div>
           <div class="search-meta">${escapeHtml(item.sub || 'General')} • ${escapeHtml(item.topic || 'General')}</div>
         `;
-        card.querySelector('button').addEventListener('click', () => {
-          restoreOutdated(item);
-          renderOutdated();
-        });
+        card.querySelector('button').addEventListener('click', () => { restoreOutdated(item); renderOutdated(); });
         outdatedList.appendChild(card);
       });
     }
@@ -1413,10 +1584,7 @@
           const now = toggleStar(item);
           sBtn.classList.toggle('starred', now);
           sBtn.textContent = now ? '★' : '☆';
-          if (isStarredDeck && !now) {
-            deck = [...starred];
-            renderRead();
-          }
+          if (isStarredDeck && !now) { deck = [...starred]; renderRead(); }
         });
         card.querySelector('.ban-btn').addEventListener('click', () => {
           if (confirm('Mark this question as outdated? It will be moved out of active quizzes.')) {
@@ -1430,10 +1598,7 @@
     }
 
     function startQuizSession() {
-      qIndex = 0;
-      sessionCorrect = 0;
-      sessionTotal = deck.length;
-      lastHistory = [];
+      qIndex = 0; sessionCorrect = 0; sessionTotal = deck.length; lastHistory = [];
       showView('quiz');
     }
 
@@ -1479,10 +1644,7 @@
         row.className = 'opt-row';
         row.dataset.dir = i;
         row.innerHTML = `<span class="opt-key">${LETTERS[i]}.</span><span class="opt-txt">${escapeHtml(text)}</span>`;
-        row.addEventListener('click', (e) => {
-          e.stopPropagation();
-          handleAnswer(i);
-        });
+        row.addEventListener('click', (e) => { e.stopPropagation(); handleAnswer(i); });
         optList.appendChild(row);
       });
 
@@ -1498,6 +1660,7 @@
     function render() {
       saveState();
       if (view === 'home') renderHome();
+      else if (view === 'basicgk') renderBasicGK();
       else if (view === 'topics') renderTopics();
       else if (view === 'outdated') renderOutdated();
       else if (view === 'read') renderRead();
@@ -1522,7 +1685,7 @@
       window.location.reload();
     }
 
-    [viewHome, viewTopics, viewOutdated].forEach(el => {
+    [viewHome, viewBasicGK, viewTopics, viewOutdated].forEach(el => {
       let ptrStartY = 0, ptrPull = 0, ptrActive = false;
       el.addEventListener('touchstart', (e) => {
         if (el.scrollTop === 0 && e.touches.length === 1) {
@@ -1536,9 +1699,7 @@
           ptrPull = Math.min(80, dy * 0.55);
           ptrBanner.style.height = ptrPull + 'px';
           ptrBanner.textContent = ptrPull >= 46 ? '↑ Release to refresh' : '↓ Pull to refresh';
-        } else {
-          ptrPull = 0; ptrBanner.style.height = '0px';
-        }
+        } else { ptrPull = 0; ptrBanner.style.height = '0px'; }
       }, { passive: true });
       el.addEventListener('touchend', () => {
         if (!ptrActive) return;
@@ -1569,7 +1730,6 @@
       vibrate(isCorrect ? 18 : [30, 40, 30]);
       playTick(isCorrect);
 
-      // Save undo snapshot (for standard quiz / hint mode)
       if (view === 'quiz') {
         lastHistory.push({
           qIndex,
@@ -1590,7 +1750,6 @@
         }
         qIndex++;
 
-        // Auto-save resume progress for full topic sessions
         if (isFullTopicSession && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
           progress[scoreKey(curSubject, curTopic)] = { qIndex, correct: sessionCorrect };
         }
@@ -1626,9 +1785,7 @@
       const snap = lastHistory.pop();
       qIndex = snap.qIndex;
       sessionCorrect = snap.sessionCorrect;
-      if (snap.addedMissedQ) {
-        missed = missed.filter(m => m.q !== snap.addedMissedQ);
-      }
+      if (snap.addedMissedQ) missed = missed.filter(m => m.q !== snap.addedMissedQ);
       if (isFullTopicSession && !isStarredDeck && !isMixedDeck && !isMissedDeck && curSubject && curTopic) {
         progress[scoreKey(curSubject, curTopic)] = { qIndex, correct: sessionCorrect };
       }
@@ -1639,17 +1796,15 @@
     btnSpeedToggle.addEventListener('click', (e) => {
       e.stopPropagation();
       prefs.speedIdx = (prefs.speedIdx + 1) % HINT_SPEEDS.length;
-      saveState();
-      syncAudioSpeedBtns();
+      saveState(); syncAudioSpeedBtns();
     });
     btnSoundToggle.addEventListener('click', (e) => {
       e.stopPropagation();
       prefs.sound = !prefs.sound;
-      saveState();
-      syncAudioSpeedBtns();
+      saveState(); syncAudioSpeedBtns();
     });
 
-    // PC Keyboard Shortcuts (Arrows / A,B,C,D / H Hint / Z or Backspace Undo)
+    // PC Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       if (view !== 'quiz' && view !== 'revise') return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
@@ -1662,7 +1817,7 @@
       else if (k === 'z' || k === 'backspace') { e.preventDefault(); handleUndo(); }
     });
 
-    // SWIPE-FROM-ANYWHERE (Left = A, Up = B, Right = C, Down = D)
+    // SWIPE-FROM-ANYWHERE
     let startX = 0, startY = 0, dragging = false, activeDir = -1, pointerMoved = false;
     const DEADZONE = 20;
 
@@ -1685,11 +1840,8 @@
     viewQuiz.addEventListener('pointerdown', (e) => {
       if (locked) return;
       if (e.target.closest('button')) return;
-      dragging = true;
-      pointerMoved = false;
-      startX = e.clientX;
-      startY = e.clientY;
-      activeDir = -1;
+      dragging = true; pointerMoved = false;
+      startX = e.clientX; startY = e.clientY; activeDir = -1;
       hub.classList.add('dragging');
       viewQuiz.setPointerCapture(e.pointerId);
     });
@@ -1705,10 +1857,7 @@
       hub.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
 
       const d = getDir(dx, dy);
-      if (d !== activeDir) {
-        activeDir = d;
-        setActiveHighlight(d);
-      }
+      if (d !== activeDir) { activeDir = d; setActiveHighlight(d); }
     });
 
     function endSwipe() {
@@ -1725,16 +1874,11 @@
     viewQuiz.addEventListener('pointercancel', endSwipe);
 
     nodes.forEach((n, i) => {
-      n.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handleAnswer(i);
-      });
+      n.addEventListener('click', (e) => { e.stopPropagation(); handleAnswer(i); });
     });
 
     btnHintToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      hintMode = !hintMode;
-      syncHintVisuals();
+      e.stopPropagation(); hintMode = !hintMode; syncHintVisuals();
     });
 
     quizStarBtn.addEventListener('click', (e) => {
@@ -1766,7 +1910,8 @@
     searchClear.addEventListener('click', () => { searchInput.value = ''; renderSearch(); });
 
     btnBack.addEventListener('click', () => {
-      if (view === 'outdated') showView(outdatedFilterSub ? 'topics' : 'home');
+      if (view === 'basicgk') showView('home');
+      else if (view === 'outdated') showView(outdatedFilterSub ? 'topics' : 'home');
       else if (isStarredDeck || isMixedDeck || isMissedDeck || view === 'topics' || view === 'revise') showView('home');
       else showView('topics');
     });
@@ -1779,81 +1924,64 @@
     btnClearMissedInRead.addEventListener('click', () => {
       if (!missed.length) return;
       if (confirm('Clear all saved wrong questions?')) {
-        missed = [];
-        saveState();
-        isMissedDeck = false;
-        showView('home');
+        missed = []; saveState(); isMissedDeck = false; showView('home');
       }
     });
 
     document.getElementById('btnStartQuizFromRead').addEventListener('click', () => {
       if (!deck.length) return;
-      if (isMissedDeck) {
-        qIndex = 0;
-        showView('revise');
-      } else {
-        startQuizSession();
-      }
+      if (isMissedDeck) { qIndex = 0; showView('revise'); }
+      else startQuizSession();
     });
 
     document.getElementById('btnRefresh').addEventListener('click', forceRefresh);
 
     document.getElementById('cardOutdated').addEventListener('click', () => {
-      outdatedFilterSub = null;
-      showView('outdated');
+      outdatedFilterSub = null; showView('outdated');
     });
     cardSubjectOutdated.addEventListener('click', () => {
-      outdatedFilterSub = curSubject;
-      showView('outdated');
+      outdatedFilterSub = curSubject; showView('outdated');
     });
 
     document.getElementById('btnReadMissed').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!missed.length) return alert('No wrong questions waiting right now.');
       isStarredDeck = false; isMixedDeck = false; isMissedDeck = true; isFullTopicSession = false;
-      deck = [...missed];
-      showView('read');
+      deck = [...missed]; showView('read');
     });
     document.getElementById('btnQuizMissed').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!missed.length) return alert('No wrong questions waiting right now.');
       isStarredDeck = false; isMixedDeck = false; isMissedDeck = true; isFullTopicSession = false;
-      qIndex = 0;
-      showView('revise');
+      qIndex = 0; showView('revise');
     });
     document.getElementById('cardRevise').querySelector('.card-info').addEventListener('click', () => {
       if (!missed.length) return;
       isStarredDeck = false; isMixedDeck = false; isMissedDeck = true; isFullTopicSession = false;
-      deck = [...missed];
-      showView('read');
+      deck = [...missed]; showView('read');
     });
     document.getElementById('btnClearMissed').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!missed.length) return;
-      if (confirm('Clear all saved wrong questions?')) {
-        missed = []; saveState(); renderHome();
-      }
+      if (confirm('Clear all saved wrong questions?')) { missed = []; saveState(); renderHome(); }
     });
 
     document.getElementById('btnReadStarred').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!starred.length) return alert('No starred questions yet. Tap ☆ on any question to bookmark it.');
       isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = false;
-      deck = [...starred];
-      showView('read');
+      deck = [...starred]; showView('read');
     });
     document.getElementById('btnQuizStarred').addEventListener('click', (e) => {
       e.stopPropagation();
       if (!starred.length) return alert('No starred questions yet. Tap ☆ on any question to bookmark it.');
       isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = false;
-      deck = shuffleArray(starred);
-      startQuizSession();
+      deck = shuffleArray(starred); startQuizSession();
     });
     document.getElementById('cardStarred').querySelector('.card-info').addEventListener('click', () => {
       if (!starred.length) return;
       isStarredDeck = true; isMixedDeck = false; isMissedDeck = false; isFullTopicSession = false;
-      deck = [...starred];
-      showView('read');
+      deck = [...starred]; showView('read');
     });
 
     // Mixed Quiz modal
@@ -1924,12 +2052,8 @@
         if (Array.isArray(parsed.missed)) addQuestionsDedup(missed, parsed.missed);
         if (Array.isArray(parsed.starred)) addQuestionsDedup(starred, parsed.starred);
         if (Array.isArray(parsed.outdated)) addQuestionsDedup(outdated, parsed.outdated);
-        if (parsed.scores && typeof parsed.scores === 'object') {
-          scores = { ...scores, ...parsed.scores };
-        }
-        if (parsed.progress && typeof parsed.progress === 'object') {
-          progress = { ...progress, ...parsed.progress };
-        }
+        if (parsed.scores && typeof parsed.scores === 'object') scores = { ...scores, ...parsed.scores };
+        if (parsed.progress && typeof parsed.progress === 'object') progress = { ...progress, ...parsed.progress };
         saveState();
         return { ok: true, added, skipped };
       }
